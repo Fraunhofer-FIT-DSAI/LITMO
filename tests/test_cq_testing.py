@@ -349,3 +349,25 @@ def test_sample_data_may_not_add_schema_statements_for_new_terms():
     sample.add((URIRef("https://example.org/t#Invented"), RDFS.subClassOf, URIRef("https://example.org/t#Task")))
     valid, issues = T._split_sample_data(sample, terms)
     assert len(valid) == 0 and "schema statement" in issues[0]
+
+
+def test_an_ontology_without_a_default_prefix_still_gets_queries_that_use_one():
+    # an external ontology that declares only ex: (one-shot ontologies, 2 Dec): the tester writes sample data and
+    # queries with ':' all the same; ':' is bound to the namespace of its classes, and ex: keeps working (DECISIONS 174)
+    turtle = """@prefix ex: <https://example.org/x#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+ex:Task a owl:Class .
+ex:Dataset a owl:Class .
+ex:usesData a owl:ObjectProperty ."""
+    L.call_llm = FakeLLM({"sample_data": ":t1 a :Task ; :usesData :d1 . :d1 a :Dataset .", "tests": [
+        {"cq": 1, "sparql": "SELECT ?d WHERE { ?t a :Task ; :usesData ?d }"},
+        {"cq": 2, "sparql": "SELECT ?t WHERE { ?t a ex:Task }"}]})
+    r = T.test_competency_questions(turtle, ["What data does a task use?", "Which tasks are there?"], CFG)
+    assert [t["status"] for t in r["tests"]] == ["passed", "passed"], [t.get("error") for t in r["tests"]]
+    # an ontology that binds ':' itself keeps its own; one without classes or properties gets no ':'
+    g = __import__("rdflib").Graph().parse(data="@prefix : <https://example.org/own#> . "
+                                                "@prefix ex: <https://example.org/x#> . "
+                                                "@prefix owl: <http://www.w3.org/2002/07/owl#> . ex:A a owl:Class .",
+                                           format="turtle")
+    assert T._test_namespaces(g)[""] == "https://example.org/own#"
+    assert "" not in T._test_namespaces(__import__("rdflib").Graph())

@@ -254,6 +254,37 @@ def test_oops_fix_uses_operations_and_rechecks():
     assert report["fix_changes"] == ["added axiom DisjointClasses(LowLevelTask, Dataset)"]
     assert len(fixed["axioms"]) == 2 and "AllDisjointClasses" in turtle2
     assert "Missing disjointness" in llm.calls[0][1]["content"] and "LowLevelTask" in llm.calls[0][1]["content"]
+    # the report stays in the project, so a run shows later whether OOPS! ran and what the fix changed (DECISIONS 173)
+    assert session["oops_report"]["fix_changes"] == report["fix_changes"] and session["oops_report"]["checked_at"]
+
+
+def test_oops_can_be_switched_off_per_project_and_on_the_server(monkeypatch):
+    sid = new_session()
+    session = A.sessions[sid]
+    sent = []
+    E.check_oops = lambda turtle: sent.append(turtle) or []
+    L.call_llm = FakeLLM()
+    turtle = O.ontology_to_turtle(session["ontology"])
+    monkeypatch.delenv(E.OOPS_ENV, raising=False)
+    assert client.get("/api/config").json()["oops"] == "on"
+    E.run_oops_and_fix(turtle, session["ontology"], session, A.LLMConfig(**CFG))
+    assert len(sent) == 1 and "off" not in session["oops_report"]
+    # per project: saved with the project, nothing is sent, and the report says so instead of "no pitfalls"
+    r = client.post(f"/api/session/{sid}/settings", json={"oops": False})
+    assert r.status_code == 200 and session["settings"] == {"oops": False}
+    fixed, turtle2, report = E.run_oops_and_fix(turtle, session["ontology"], session, A.LLMConfig(**CFG))
+    assert len(sent) == 1 and fixed is None and turtle2 == turtle and report["off"] == "project"
+    assert session["oops_report"]["off"] == "project" and not L.call_llm.calls
+    # on the server: wins over the project setting
+    client.post(f"/api/session/{sid}/settings", json={"oops": True})
+    monkeypatch.setenv(E.OOPS_ENV, "off")
+    assert client.get("/api/config").json()["oops"] == "off"
+    _, _, report = E.run_oops_and_fix(turtle, session["ontology"], session, A.LLMConfig(**CFG))
+    assert len(sent) == 1 and report["off"] == "server"
+    # the endpoints return the switched-off report
+    L.call_llm = FakeLLM({"summary": "s", "ops": [{"op": "update_class", "name": "Task", "description": "A task."}]})
+    r = client.post("/api/feedback", json={"session_id": sid, "feedback": "Describe Task", "llm_config": CFG})
+    assert r.status_code == 200 and r.json()["oops_report"]["off"] == "server" and len(sent) == 1
 
 
 def test_oops_fix_with_nothing_applicable_is_reported():

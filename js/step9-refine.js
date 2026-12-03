@@ -436,6 +436,15 @@ function renderOopsReport(report) {
   const fixedList = (report.fixed || []).map(f => f.code).join(', ');
 
   let bannerClass, bannerText;
+  if (report.off) {
+    // abgeschaltet: nichts gesendet, nichts geprueft (DECISIONS 173)
+    el.innerHTML = `<div class="oops-banner info">
+      <div style="font-weight:700; margin-bottom:4px;">OOPS! Ontology Quality Check</div>
+      <div>Switched off ${report.off === 'server' ? 'on this server' : 'for this project (setting in the Generate step)'}:
+      the ontology was not sent to oops.linkeddata.es and was not checked for pitfalls.</div></div>`;
+    el.style.display = 'block';
+    return;
+  }
   if (errors.length) {
     // Ein Fehler heisst "nicht geprueft" — nie als "sauber" darstellen.
     bannerClass = 'info';

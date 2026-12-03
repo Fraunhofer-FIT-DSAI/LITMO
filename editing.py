@@ -1,6 +1,7 @@
 """Aenderungen per Edit-Operationen, Provenienz-Schutz, OOPS!-Pruefung und Turtle-Korrektur."""
 
-import xml.etree.ElementTree as ET, json, requests, time
+import xml.etree.ElementTree as ET, json, os, requests, time
+from datetime import datetime, timezone
 from fastapi import HTTPException
 from ontology_edits import apply_edits, focus_modules, integrity_issues, ontology_listing, sanitize_names
 
@@ -20,6 +21,20 @@ OOPS_CONNECT_TIMEOUT = 10
 OOPS_READ_TIMEOUT = 120
 OOPS_RETRY_AFTER = 600
 OOPS_ERROR_CODES = ("TIMEOUT", "ERROR", "UNREACHABLE")
+# OOPS! ist der einzige Schritt, der die Ontologie an einen fremden Dienst schickt: abschaltbar fuer den ganzen Server
+# (Umgebungsvariable, fuer einen Betrieb ganz im Haus) und je Projekt (DECISIONS 173)
+OOPS_ENV = "LITMO_OOPS"
+
+def oops_server_off() -> bool:
+    return os.environ.get(OOPS_ENV, "").strip().lower() in ("off", "0", "false", "no")
+
+def oops_off(session) -> str:
+    """Warum OOPS! nicht laeuft: "server", "project" - oder "" (es laeuft)."""
+    if oops_server_off():
+        return "server"
+    if ((session or {}).get("settings") or {}).get("oops") is False:
+        return "project"
+    return ""
 _oops_down_until = 0.0
 
 def turtle_to_rdfxml(turtle):
@@ -328,9 +343,20 @@ def edit_error(report) -> HTTPException:
 AUTO_FIX_IMPORTANCE = ("critical", "important")
 
 def run_oops_and_fix(turtle, onto, session, llm_config, standards=None, custom_prefixes=None):
+    """OOPS! pruefen und kritische/wichtige Pitfalls mit einem Modellaufruf beheben. Der Bericht bleibt im Projekt
+    (session["oops_report"]), damit ein Lauf spaeter belegt, ob OOPS! lief und was die Korrektur aenderte
+    (DECISIONS 173)."""
+    report = {"pitfalls": [], "total": 0, "fix_applied": False,
+              "checked_at": datetime.now(timezone.utc).isoformat(timespec="seconds")}
+    if session is not None:
+        session["oops_report"] = report      # dasselbe Objekt: was unten und beim Aufrufer dazukommt, steht mit drin
+    off = oops_off(session)
+    if off:
+        report["off"] = off                  # nicht geprueft und nichts gesendet - nie als "keine Pitfalls" zeigen
+        return None, turtle, report
     pitfalls = check_oops(turtle)
     real = [p for p in pitfalls if p["code"] not in OOPS_ERROR_CODES]
-    report = {"pitfalls": pitfalls, "total": len(real), "fix_applied": False}
+    report.update({"pitfalls": pitfalls, "total": len(real)})
     to_fix = [p for p in real if p["importance"] in AUTO_FIX_IMPORTANCE]
     if not to_fix or not llm_config:
         return None, turtle, report

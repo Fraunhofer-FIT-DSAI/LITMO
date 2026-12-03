@@ -441,6 +441,63 @@ def _restriction_batches(session) -> list:
     return batches
 
 
+def _item_core(item) -> str:
+    """The name of a taxonomy item ("Taxonomy 'X'" -> X), otherwise the item itself."""
+    m = re.match(r"Taxonomy '(.*)'$", str(item or ""))
+    return m.group(1) if m else str(item or "")
+
+def match_batch_item(text, items):
+    """The batch item a "skipped" entry of the model refers to, or None (DECISIONS 172). The prompt asks for the item
+    as given, but the model often adds the citation ("Taxonomy 'X' (Sacha et al., 2016: ...)") or names only part of
+    it ("X: Tree and Network as new DataType subclasses"). Stored under that wording, a decline matched no item and
+    the next run proposed the item again (repair cycle of 27 Nov: 4 of 41 hierarchy declines matched)."""
+    items = [i for i in items or [] if i]
+    if text in items:
+        return text
+    n = _norm(text)
+    if not n:
+        return None
+    lead = n[len("taxonomy"):] if n.startswith("taxonomy") else n
+    best = max((i for i in items if _norm(_item_core(i)) and _norm(_item_core(i)) in n),   # named at the start first
+               key=lambda i: (lead.startswith(_norm(_item_core(i))), len(_norm(_item_core(i)))), default=None)
+    if best:
+        return best
+    for i in items:                     # 'A is a kind of B', named by its two classes in other words
+        m = re.match(r"(.+) is a kind of (.+)$", i)
+        if m and _norm(m.group(1)) in n and _norm(m.group(2)) in n:
+            return i
+    stop = {"and", "the", "for", "with", "from", "into", "are", "its", "not"}
+    words = lambda s: {w for w in re.findall(r"[a-z0-9]+", str(s).lower()) if len(w) > 2 and w not in stop}
+    said = words(text)
+    scored = sorted(((len(said & words(_item_core(i))) / len(words(_item_core(i))), i) for i in items
+                     if words(_item_core(i))), reverse=True)
+    if not scored or scored[0][0] < 0.6 or (len(scored) > 1 and scored[1][0] == scored[0][0]):
+        return None                     # too few words in common, or two items fit equally: better none than the wrong one
+    return scored[0][1]
+
+def record_removed_concepts(session, before, after, removed, reason) -> list:
+    """A class the team removed (feedback or Turtle editor) that represented an inventory concept: the concept is
+    stored as decided, with the team's reason, like a concept the model declined to add (DECISIONS 172). Without it
+    the evaluation counts the concept as missing and "Add concepts" proposes it again. Only concepts no longer
+    represented at all; a renamed class keeps its inventory link and is not affected. Returns the concept labels."""
+    inv, _, _ = _inventory_parts(session)
+    removed = set(removed or [])
+    if not inv or not removed:
+        return []
+    old, new = ConceptIndex(before or {}, concept_key), ConceptIndex(after or {}, concept_key)
+    decided = session.setdefault("gap_decisions", {})
+    out = []
+    for c in inv["concepts"]:
+        cls = old.class_of(c)
+        if cls not in removed or new.class_of(c) or new.other_of(c):
+            continue
+        keys = [concept_key(v) for v in [c["label"], *c.get("variants", [])] if concept_key(v)]
+        if keys and not any(k in decided for k in keys):
+            decided[keys[0]] = f"Removed by the team (class {cls}): {reason}"[:300]
+            out.append(c["label"])
+    return out
+
+
 def decisions_report(session) -> dict:
     return {kind: [{"key": k, "item": (v or {}).get("item") or k, "reason": (v or {}).get("reason") or ""}
                    for k, v in decision_store(session, kind).items()] for kind in DECISION_KEYS}

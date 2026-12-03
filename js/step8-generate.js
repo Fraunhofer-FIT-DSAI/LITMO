@@ -169,6 +169,39 @@ function definitionsReport(r) {
     Decided definitions: ${r.classes - r.missing.length} of ${r.classes} classes carry the team's definition.${notes.length ? '<br>' + notes.join('<br>') : ''}</span></div>`;
 }
 
+// OOPS! je Projekt an oder aus; der Server kann es fuer alle abschalten (DECISIONS 173)
+const OOPS_HINT = 'Sends the Turtle of the ontology to oops.linkeddata.es, an external pitfall scanner; the model then ' +
+  'fixes critical and important pitfalls. Switch it off to keep the ontology on your own systems. The setting is saved ' +
+  'with the project.';
+function renderOopsSetting(settings) {
+  const box = document.getElementById('oopsEnabled'), hint = document.getElementById('oopsSettingHint');
+  if (!box) return;
+  if (state.oopsServerOff) {
+    box.checked = false; box.disabled = true;
+    hint.textContent = 'Switched off on this server: no ontology is sent to oops.linkeddata.es.';
+    return;
+  }
+  box.disabled = false;
+  box.checked = !settings || settings.oops !== false;
+  hint.textContent = OOPS_HINT;
+}
+function oopsOn() {
+  const box = document.getElementById('oopsEnabled');
+  return !!box && box.checked && !state.oopsServerOff;
+}
+async function saveOopsSetting() {
+  const box = document.getElementById('oopsEnabled');
+  try {
+    const res = await fetch(`${API}/api/session/${encodeURIComponent(state.sessionId)}/settings`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ oops: box.checked }),
+    });
+    if (!res.ok) throw new Error((await res.json()).detail || `HTTP ${res.status}`);
+  } catch (e) {
+    box.checked = !box.checked;
+    alert(`The OOPS! setting could not be saved: ${e.message}`);
+  }
+}
+
 async function generateOntology() {
   if (!state.llmConfig) { alert('Please configure the LLM first (Step 1).'); goTo(1); return; }
 
@@ -192,8 +225,8 @@ async function generateOntology() {
       <span>Generating module by module: first a plan ${withInventory ? 'that assigns the concepts of the inventory to'
         : nNotions ? 'of the classes of' : 'that divides the domain into modules and plans the classes of'} ${nNotions
         ? `the ${nNotions} modules` : 'each'}, then each module ${withInventory ? 'with its concepts, definitions and sources'
-        : 'with its planned classes, the competency questions and the data'} (four at a time). Automatic OOPS! quality
-        check follows. This may take several minutes.</span>
+        : 'with its planned classes, the competency questions and the data'} (four at a time).${oopsOn() ? ' Automatic OOPS! quality check follows.' : ''}
+        This may take several minutes.</span>
     </div>`;
   document.getElementById('ontologyView').style.display = 'none';
   document.getElementById('toEvaluate').style.display = 'none';

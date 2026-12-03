@@ -5,6 +5,12 @@ i.e. with two or more sources), 329 taxonomies, ten key notions, ten competency 
 DCAT loaded as vocabularies ("use terms directly"). The project data are not in the repository (`data/` is ignored);
 the runs are recorded here. Targets: [PLAN.md](../../PLAN.md), phase 3, "Success (measurement run)".
 
+**Not in the public repository:** `drafts/`, the developer's working folder with the scripts and result files these
+runs refer to (`drafts/scripts/`, `drafts/round*/`, `drafts/analysis/`), and the paper plan. The stored projects
+contain the full texts of the papers, so they cannot be published; scripts and results without paper texts are
+available from the maintainer on request. "The internal gateway" is an institute-internal OpenAI-compatible endpoint
+that serves open models (DeepSeek V4.1 Flash) on premise.
+
 ## Run 1 - 2026-10-28, gpt-6-sol, commit ce0ad1c (phase 3 complete: DECISIONS 89-104)
 
 **Setup.** The baseline is the project "Visualization Analytics Core Ontology" (`c7323784`) after generation and all
@@ -469,7 +475,7 @@ add class restrictions (11 calls, 30 candidates each), evaluate again: 23 calls.
 | | |
 |---|---|
 | Candidates (class pairs) | 301 |
-| Restrictions written / declined with a reason | 55 (54 "some", 1 "min 2") on 46 classes / 245; 2 still offered |
+| Restrictions written / declined with a reason | 55 (54 "some", 1 "min 2") on 46 classes / 245; 2 still offered - the 55 cover 54 class pairs (`DataTransformation -> Data` got two, with different properties): 54 + 245 + 2 = 301 (checked 2026-11-26 in session eefcf277) |
 | Lost class pairs of the consolidation (264) with a restriction again | 43 (16.3 %); 215 declined |
 | Reasoner | consistent, also with sample data |
 | Competency / hold-out questions full (after) | 10 / 7 (one test) |
@@ -766,17 +772,17 @@ The three weak questions of rounds 5 and 6 (tests in full, of 3):
 
 - Let the events rule prefer the core relations (`hasState`, `precedes`, `changes`) for before/after and order, to
   bring the relations back under the target.
-- Before the paper's measured runs: the plan-size check and the report of unsatisfiable classes (`PAPER.md`), then
+- Before the paper's measured runs: the plan-size check and the report of unsatisfiable classes (paper plan), then
   VA with DeepSeek V4.1 (on premise), tested by sol.
 
-## Runs 7-dsv41-a to -c - 2026-11-05, DeepSeek-V4.1-Flash on FhGenie, code of df6159b (the open model; generation only)
+## Runs 7-dsv41-a to -c - 2026-11-05, DeepSeek-V4.1-Flash on the internal gateway, code of df6159b (the open model; generation only)
 
 **Setup.** The same copy as 6a-6c and 7a-7c (`drafts/round7/VA-run-7a.project.json`), generated with the open model
-chosen for the paper (`PAPER.md`): DeepSeek-V4.1-Flash on FhGenie, the model's thinking switched off (DECISIONS 144),
-a new user id per call against FhGenie's cache (145), with the plan-size call and the unsatisfiable-class check
+chosen for the paper (paper plan): DeepSeek-V4.1-Flash on the internal gateway, the model's thinking switched off (DECISIONS 144),
+a new user id per call against the gateway's cache (145), with the plan-size call and the unsatisfiable-class check
 (147). Generated through the tool's own endpoints in a separate session folder (11:40-12:02 CET); **not yet
 tested** - the Evaluate 3x is to be done by gpt-6-sol, as for every configuration of the paper. The VA plan prompt
-(44,085 tokens) is accepted by FhGenie.
+(44,085 tokens) is accepted by the gateway.
 
 | | 7a-7c (gpt-6-sol, mean) | **7-dsv41-a** | **7-dsv41-b** | **7-dsv41-c** |
 |---|---|---|---|---|
@@ -810,7 +816,7 @@ tested** - the Evaluate 3x is to be done by gpt-6-sol, as for every configuratio
 - Evaluate 3x of all three by gpt-6-sol (about 15 calls each).
 - Split large plans across calls before the paper's measured runs, if the tests make the open model worth it.
 
-## Dry runs 8-dsv41-dry and -dry2 - 2026-11-05, DeepSeek-V4.1-Flash on FhGenie (key notion links, DECISIONS 148-149)
+## Dry runs 8-dsv41-dry and -dry2 - 2026-11-05, DeepSeek-V4.1-Flash on the internal gateway (key notion links, DECISIONS 148-149)
 
 **Setup.** A functional check of the key notion links (DECISIONS 148) before the measured run 8a with gpt-6-sol: two
 copies of the 8a project (the copy of 7a with the 19 links the team approved, all "may", none "every"), generated and
@@ -868,11 +874,11 @@ Luna is stricter, as on wine, but not evenly: 7b drops from the best of the thre
 no property links a visual encoding to its mark, scale or visualization, and knowledge is not linked to the insight
 or cycle it comes from - things that are recorded side by side but not linked to each other.
 
-## Paper cards of five VA papers by four models - 2026-11-06, 17:10-17:17 CET, code b1eca0d (stage A1, PAPER.md)
+## Paper cards of five VA papers by four models - 2026-11-06, 17:10-17:17 CET, code b1eca0d (stage A1 of the paper plan)
 
 **Setup.** Five papers of different kinds, from a copy of run 7a: the Uncertainty Events taxonomy (2023), Design
 Study Methodology (2012), The Eyes Have It (1996), the Knowledge Generation Model (2014) and Vega-Lite (2017, a
-system paper). Extracted by gpt-6-astra, gpt-6-luna (KI:connect) and DeepSeek-V4.1-Flash (FhGenie, thinking off);
+system paper). Extracted by gpt-6-astra, gpt-6-luna (KI:connect) and DeepSeek-V4.1-Flash (internal gateway, thinking off);
 compared with the project's own cards (gpt-6-sol). Files: `drafts/round8/va-cards-{astra,luna,dsv41}.json`.
 
 | Cards by | Concepts | Quote found in the text | Relations | Inventory concepts of these papers found (of 203) | of them central (of 146) | Seconds per paper |
@@ -903,7 +909,7 @@ the corpus as two files (probably preprint and published version; their cards di
 concepts). Since a concept is central when it has two or more sources, every concept of these papers counts as
 central only because the paper is there twice - part of the 264 central concepts.
 
-**Done in the 8a project** (2026-11-06, 17:48-17:52 CET, through the user's server; backup of the state before): one
+**Done in the 8a project** (2026-11-06, 17:48-17:52 CET, through the developer's server; backup of the state before): one
 copy of each removed - the copy with the smaller card (`...Visual_Analytics.pdf`, `Shneiderman1996eyes.pdf`, the
 longer Characterizing Provenance file, `dsm.pdf`) - and the inventory rebuilt by gpt-6-sol (1 call, 37k / 12k
 tokens, 138 s): 50 sources, 1,394 concepts (before 1,395), **176 central (before 264)**, 10 themes (the same topics),
@@ -916,8 +922,8 @@ inventory counted the duplicates.
 **Setup.** One starting state for all runs (`drafts/round8/VA-run-8-start.project.json`): the 8a project after the
 duplicates were removed and the inventory rebuilt (50 sources, 1,394 concepts, 176 central, 65 definition conflicts
 undecided), 19 approved key notion links (DECISIONS 148), approved core relations, 10 CQs, 10 hold-out questions.
-8a and 8b on the user's server through its API (8c, a copy of the same state, to come); generation, then Evaluate
-3x by gpt-6-sol. DeepSeek-V4.1-Flash (FhGenie, thinking off): three generations from the same state; so far b
+8a and 8b on the developer's server through its API (8c, a copy of the same state, to come); generation, then Evaluate
+3x by gpt-6-sol. DeepSeek-V4.1-Flash (internal gateway, thinking off): three generations from the same state; so far b
 tested by sol. Not directly comparable with 7a-7c: their inventory still counted the duplicate papers (264 central).
 
 | Run | Classes (planned) | Obj. props | Restr. | Central placed: plan / completion / excluded | Reasoner: alone / with data | CQs in full, 3 tests (mean) | Hold-out in full (mean) |
@@ -1134,7 +1140,7 @@ lowest on the hold-out questions (2.7 against 4.0-5.3): it has the fewest classe
 
 ## VA entirely on DeepSeek - 2026-11-12, 12:43-13:33 CET, code 586535f (step 4 of the sol budget)
 
-DeepSeek-V4.1-Flash (FhGenie, thinking off) for every model step from the round-8 start: paper cards of the 50
+DeepSeek-V4.1-Flash (internal gateway, thinking off) for every model step from the round-8 start: paper cards of the 50
 papers, the inventory, the generation (`drafts/scripts/run_va_open.py`; `drafts/round8/VA-run-9-open.project.json`).
 No sol calls; the sol test is due on 13 Nov.
 
@@ -1230,6 +1236,12 @@ sol's inputs (8.0 of 10). The gain over 9-open (0.7 team questions, 1.0 hold-out
 of LITMO, from the paper cards to the generation, ran on DeepSeek hosted in-house, at the level of a DeepSeek
 generation from sol's cards and inventory; testing still needs sol.
 
+**Caveat (added 2026-11-24):** the ten hold-out questions were chosen from the questions in **sol's** paper cards
+(round-8 inventory), so they favour ontologies built from sol's cards. 9-open and 9-open2 start from DeepSeek's own
+cards, whose central concepts overlap with sol's by about a quarter (93 of 176 / 270 shared); their hold-out figures
+are a lower bound, not a fair comparison with 8a-8c. The DeepSeek reruns 8-dsv41r-a to -c used sol's cards and
+inventory and are not affected. See "Generation by sol from the Opus inventory" below.
+
 ## VA without literature (ablation, step 1b) - 2026-11-13/14, code c0f736e, gpt-6-sol
 
 Three generations by sol from the round-8 start with the papers, cards and inventory removed (same use case, 10 CQs,
@@ -1262,3 +1274,769 @@ has no hold-out questions. The comparison is 8a-8c, the same start with literatu
    construction - they measure whether the literature's breadth answers the literature's questions, not questions of
    real users. The difference of 1.6 questions is larger than the spread of one ontology's three tests (sd 0.6-1.5)
    only on average; per ontology the ranges touch (8a 4.0 against b and c 3.7).
+
+## Paper cards and inventory by Opus 5.5 as Claude Code helper agents - 2026-11-24, code f12d8d3 (stages A1, A2)
+
+All 50 papers of the round-8 start, each card made by a fresh helper agent with LITMO's exact card messages, single
+pass (the method checked on the five wine sources, `examples/wine/RUNS.md`, 2026-11-24: concept overlap with API Opus
+0.71, higher than between any two API models). The answers went through LITMO's `clean_card`; the inventory through
+LITMO's own `build_inventory`, the two-pass consolidation of DECISIONS 169 with its 1 + 8 calls answered by helper
+agents (`drafts/scripts/agent_cards_prepare.py`, `agent_inventory_va.py`; `drafts/round8/agent-cards-va/`,
+`drafts/round8/agent-inventory-va/`). About 6 million tokens of the developer's Claude subscription (cards 70,000-200,000 each, merge calls about 70,000), no API costs; the plan's 5-hour
+limit interrupted the run once (32 cards were already written; one agent was restarted).
+
+| VA, 50 papers | Opus (agents) | gpt-6-sol (round-8 start) | DeepSeek V4.1 (9-open2) |
+|---|---|---|---|
+| Concepts in the cards | 2,687 | 1,723 | 2,434 |
+| Quotes found in the paper text | 98 % | 94 % | 83 % |
+| Named by 2+ papers before the merge | 306 | 177 | 288 |
+| Inventory: concepts / central | 1,773 / 323 | 1,394 / 176 | 1,689 / 270 |
+| Themes / conflicts / consolidated definitions | 12 / 131 / 192 | 10 / 65 / 108 | 11 / 118 / 116 |
+| Merge | two passes (1 + 8 calls) | one call | two passes (1 + 7 calls) |
+
+Concept overlap per paper (Jaccard, mean over 50): Opus-sol 0.43, Opus-DeepSeek 0.43, sol-DeepSeek 0.39. Central
+concepts of the inventories shared: Opus-sol 105 (0.27), Opus-DeepSeek 142 (0.31), sol-DeepSeek 93 (0.26).
+
+**Findings.**
+1. **Opus quotes most reliably** (98 % of its quotes found, sol 94 %, DeepSeek 83 %) and extracts the most concepts.
+2. **The three card sets differ a lot on VA:** each pair shares only 0.39-0.43 of a paper's concepts, and the central
+   concepts of the inventories overlap by about a quarter to a third. On wine (five short sources) the models were
+   closer. Which model reads the papers decides much of what LITMO later treats as central.
+3. **Like DeepSeek, Opus names many more recurring concepts than sol** (323 and 270 central against 176), so a
+   generation from this inventory will plan more classes than 8a-8c.
+4. The twelve themes match sol's ten closely; Opus splits visual encoding from techniques and evaluation from
+   processes. It reports twice as many definition conflicts as sol (131 against 65), like DeepSeek (118).
+5. Not checked: whether the extra central concepts are useful (a generation from this inventory, tested by sol, would
+   show it on the hold-out questions).
+
+## Generation by sol from the Opus inventory - 2026-11-24, 16:15-16:27 CET, code f12d8d3 (run a)
+
+gpt-6-sol generates from the round-8 start with the Opus helper-agent cards and inventory in place of sol's (323
+central concepts instead of 176); use case, CQs, key notions, approved core relations and key-notion links, standards
+unchanged - only the inventory differs from 8a-8c. Evaluate 3x by sol with the check of DECISIONS 164; for the test
+only, sol's inventory and the 10 stored hold-out questions were put back, so the hold-out questions and the coverage
+figure are those of 8a-8c (`drafts/scripts/run_va_opusinv.py`; `drafts/round8/VA-run-9-opusinv-a.project.json`). 34 sol
+calls (generation 18, test 16).
+
+| VA, generated by sol | Classes (planned; with sources) | Restrictions | CQs in full | Hold-out in full (3 tests) | Hold-out majority full / partial / none | sol's central concepts (of 176) as a class |
+|---|---|---|---|---|---|---|
+| **9-opusinv-a (Opus inventory)** | **286 (261; 266)** | **87** | **8, 8, 8 (8.0)** | **3, 3, 4 (3.3)** | **4 / 6 / 0** | **115** |
+| 8a-8c (sol's inventory) | 223-235 (196-205) | 67-89 | 8.0-9.0 (8.3) | 4.0-5.3 (4.8) | 4-6 / 4-6 / 0-1 | 150-156 |
+| 9-nolit-a to -c (no literature) | 114-116 | - | 8.3 | 2.3-3.7 (3.2) | 2-4 / 4-6 / 2 | 45-47 |
+
+No module errors, reasoner consistent.
+
+**Findings.**
+1. **The broader inventory does not raise the scores on these measures:** the team questions stay at 8.0, the
+   hold-out questions drop to 3.3 (8a-8c 4.8), close to the runs without literature (3.2) - but with no hold-out
+   question left unanswered (without literature 2 in each run).
+2. **Caveat - the measures favour sol's inventory by construction.** The ten hold-out questions were chosen from the
+   questions in sol's paper cards, and "central concepts as a class" counts only sol's 176. Opus's central concepts
+   share only 105 of sol's 176 (Jaccard 0.27), so its ontology is built around a partly different set of notions
+   (115 of sol's 176 became classes, 8a-8c 150-156) and is judged by questions from the other card set. The result
+   shows that the Opus inventory does not help on sol's measures, not that it is worse. A fair test needs hold-out
+   questions independent of both card sets (written by the domain expert, or from papers outside the corpus).
+3. Runs b and c deferred: one more run does not remove the bias of the measure. For the paper: a broader inventory
+   alone does not mean better answers on held-back questions; how the questions are chosen decides what the
+   hold-out test can show.
+
+## DeepSeek with thinking on - 2026-11-25, code 36e5a63 (internal gateway, free)
+
+Is thinking off the main reason for DeepSeek's modelling and convention failures (capability profile, findings 3
+and 4)? DeepSeek-V4.1-Flash with thinking on, same inputs as the thinking-off runs: the round-8 start with sol's
+inventory; only the thinking setting differs (`drafts/scripts/run_dsv41_thinking.py`, `run_dsv41_thinking64.py`).
+On the internal gateway the thinking counts as output tokens, so the tool's limit of 32,000 output tokens was too small for the
+generation; the second run raised it to 64,000 for the script only (the tool has no such setting) and the timeout to
+30 minutes.
+
+**Stage C - core relations and key-notion links, 3 times each (32,000 limit):**
+
+| | Core relations | Domain empty | Range empty | Links kept | Links dropped by the checks |
+|---|---|---|---|---|---|
+| **DeepSeek, thinking on** | **39 / 32 / cut off at 32,000** | **17 / 14 / -** | **23 / 23 / -** | **10 / 17 / 17** | **9 / 0 / 0** |
+| DeepSeek, thinking off (dsv41-1 to -3) | 25 / 35 / 28 | 20 / 32 / 19 | 21 / 30 / 23 | 16 / 3 / 12 | 4 / 14 / 10 |
+| sol (sol-1), Luna (luna-1 to -3) | 30; 27-32 | 10; 6-12 | 10; 8-16 | 20; 14-16 | 0; 0-2 |
+
+**Generation (64,000 limit), run a:** `drafts/round8/VA-run-8-dsv41t64-a.project.json`, 53 minutes, 17 calls,
+394,578 output tokens. The first attempt with the 32,000 limit was cut off in the first call (32,000 output tokens).
+
+| VA, generated from sol's inventory | Classes (planned) | Restrictions written / rejected | Axioms removed for unsatisfiable classes (restrictions + disjointness) | Dangling references, JSON repairs | Output tokens | Duration |
+|---|---|---|---|---|---|---|
+| **8-dsv41t64-a (DeepSeek, thinking on)** | **349 (342)** | **233 / 6** | **0** | **0, 0** | **394,578** | **53 min** |
+| **8-dsv41t64-b (DeepSeek, thinking on)** | **255 (246), 53 from the plan** | **140 / 4** | **0** | **-, 2 answers not valid JSON** | **424,607** | **76 min** |
+| 8-dsv41r-a to -c (DeepSeek, thinking off) | 253 / 238 / 291 (224 / 184 / 253) | 73 / 95 / 99 - 5 / 14 / 9 | 9 / 33 / 28 | 0-1, 0-1 | 65,047-94,734 | about 7 min |
+| 8a (sol) | 223 (196) | 68 / 1 | 0 | 0, 0 | - | - |
+
+Run a: no fallback classes, no module errors, reasoner consistent. **Run b** (`VA-run-8-dsv41t64-b`, 15:17-16:33
+CET, 19 calls): reasoner consistent, no module errors, but 53 planned classes were missing from the module answers and
+were added from the plan (fallback: label and definition from the inventory, no parent class); two answers were not
+valid JSON (a missing comma at about character 14,030, inside the list of restrictions) - likely where the 53 come
+from. The model wrote invalid JSON; the answers were not cut off.
+
+**Findings (generation; the sol test follows below).**
+1. **With thinking on, DeepSeek's OWL modelling errors largely disappear:** no axiom had to be removed because it
+   made a class unsatisfiable (thinking off 9-33 per run: class restrictions, in one run also 2 disjointness axioms) and 2.6 restrictions per 100 written were rejected (thinking off 7-15,
+   sol 1.5) - while it wrote two to three times as many restrictions.
+2. **On stage C the convention failures shrink but do not disappear:** fewer empty domains (14-17 against 19-32) and
+   fewer dropped links in two of three runs, but ranges stay empty as often (23) and one run was cut off.
+3. **The plan grows:** 342 planned classes against 184-253 with thinking off and 196 for sol. Whether this helps on
+   the questions only the test shows.
+4. **Cost:** four to six times the output tokens and about seven times the duration; at the tool's 32,000 limit
+   thinking does not fit. One run - the difference in removed axioms (0 against 9-33) is large, but a second run
+   would confirm it.
+
+### Sol test of 8-dsv41t64-a - 2026-11-25, 13:19-13:25 CET, code 36e5a63
+
+Evaluate 3x by gpt-6-sol with the check of DECISIONS 164, 13 calls (`drafts/scripts/run_soltest_file.py`;
+`drafts/round8/VA-run-8-dsv41t64-a-soltest.project.json`).
+
+| VA ontology | CQs in full (mean; majority) | Hold-out in full (mean) | Hold-out majority full / partial / none | sol's central concepts (of 176) as a class |
+|---|---|---|---|---|
+| **8-dsv41t64-a (DeepSeek, thinking on)** | **8, 10, 8 (8.7; 8)** | **2, 2, 3 (2.3)** | **2 / 8 / 0** | **172** |
+| **8-dsv41t64-b (DeepSeek, thinking on)** | **9, 9, 8 (8.7; 9)** | **3, 3, 4 (3.3)** | **4 / 6 / 0** | **171** |
+| 8-dsv41r-a to -c (DeepSeek, thinking off) | 8.7 / 7.3 / 8.0 (8.0) | 4.3 / 2.0 / 4.7 (3.7) | - | - |
+| 8a-8c (sol) | 8.0-9.0 (8.3) | 4.0-5.3 (4.8) | 4-6 / 4-6 / 0-1 | 150-156 |
+
+**Findings.**
+5. **Fewer modelling errors do not show on the questions:** the team CQs (8.7) are within the range of the
+   thinking-off runs and of sol; the hold-out questions (2.3) are at the low end of the thinking-off runs (2.0-4.7)
+   and below sol (4.8). No hold-out question is left unanswered, but 8 of 10 only in part.
+6. **Breadth is not the limit:** the ontology makes 172 of sol's 176 central concepts a class (sol's own 150-156)
+   and still answers fewer held-back questions in full: having a class for a concept does not decide them. Why
+   (relations, definitions, the tester's reading of a larger ontology) is not tested here. One run, and the
+   thinking-off runs alone spread from 2.0 to 4.7.
+7. For the paper: thinking explains DeepSeek's OWL modelling errors (capability profile, finding 7); it does not by
+   itself raise the scores, and at about seven times the duration it is not worth it as a default. LITMO's 32,000
+   output limit stays; a model with thinking needs a higher limit (a setting, if it is ever offered).
+
+**Run b and its sol test** (16:38-16:43 CET, 12 calls, `drafts/round8/VA-run-8-dsv41t64-b-soltest.project.json`):
+8. **The second run confirms the OWL result:** again no axiom removed for an unsatisfiable class (thinking off 9-33), 2.8
+   restrictions per 100 rejected. The plan is smaller than in run a (246 against 342 classes) - the plan size varies
+   from run to run as with thinking off (184-253).
+9. **Scores as in run a:** team CQs 8.7 again, stored hold-out 3.3 (run a 2.3; thinking off 2.0-4.7, sol 4.8).
+   Thinking on: 8.7 and 2.8 on average over two runs - within the range of the thinking-off runs on both.
+10. **Long JSON stays a weak point with thinking on:** 2 of 19 answers not valid JSON, 53 classes from the plan
+   without a parent. The tool caught both (no module error, no inconsistency), but the class tree is flatter there.
+
+## Paper cards by Sonnet 5.5 as Claude Code helper agents - 2026-11-25, 14:05-14:40 CET (stage A1)
+
+The same 50 papers and LITMO's exact card messages as the Opus helper-agent cards of 2026-11-24 (one fresh agent per
+paper, model "sonnet", single pass, same instruction), answers through LITMO's own JSON parsing and clean_card
+(`drafts/round8/agent-cards-va/*/answer-sonnet.json`; `drafts/scripts/agent_cards_va_compare.py`). On wine the
+Sonnet agents were no stand-in for API Sonnet (overlap 0.57, as between different models; `examples/wine/RUNS.md`).
+On VA there are no API Sonnet cards, so the agents are compared with the other VA card sets.
+
+| VA, 50 papers | Concepts per paper | Quotes found | Questions per paper | Concept overlap per paper (Jaccard) |
+|---|---|---|---|---|
+| **Sonnet (agents)** | **41.7** | **95 %** | **7.6** | Opus agents 0.51, sol 0.44, DeepSeek 0.43 |
+| Opus (agents) | 53.7 | 98 % | 8.0 | sol 0.43, DeepSeek 0.43 |
+| sol | 34.5 | 94 % | 7.7 | DeepSeek 0.39 |
+| DeepSeek V4.1 | 48.7 | 83 % | 7.9 | - |
+
+Concepts named by two or more papers (name grouping): Sonnet agents 220, Opus agents 306, sol 177, DeepSeek 288;
+shared with sol 106 (Jaccard 0.36), with the Opus agents 152 (0.41).
+
+**Departures from the single pass** (not possible through the API, recorded per paper):
+- 4 agents repaired their own JSON after writing it, each time the same slip (`"quote":"...","}`, once a stray key in
+  every concept): d323a400717, d3d369ef210, d895574c6d3, dee1fd2f24a.
+- 2 answers did not parse and were made again by fresh agents (the broken files kept as `answer-sonnet-broken.json`):
+  dd8682098b0, dee1fd2f24a. Through the API LITMO would have made one JSON repair call instead.
+- 4 agents read the paper only up to the references and appendix: d609a86650c (lines 1-2794 of 3483), d895574c6d3
+  (1860 of 2971), d6ce0a905ca (1950 of 6482), dd8682098b0 (1888 of 2724).
+- 7 agents hit the plan's 5-hour limit after writing their file; their files were kept (one of them, dd8682098b0, was
+  broken and redone).
+
+**Findings.**
+1. **In content the cards look like those of an API model:** quotes found 95 % (sol 94 %), overlap with the other
+   card sets 0.43-0.51 - the range between API models on VA (0.39-0.43) and a little above it with the Opus agents.
+2. **The agent route inflates the cards as on wine:** 1.2 times sol's concepts per paper (on wine the Sonnet agents
+   wrote 160 concepts against API Sonnet's 128, 1.25 times). The highest overlap is with the other agent cards (Opus,
+   0.51) - the route may shape the cards, not only the model.
+3. **Form is worse than through the API:** 6 of 50 answers had broken JSON (4 repaired by the agent, 2 redone), and
+   4 agents skipped the end of long papers.
+4. **Checked against API Sonnet (5 papers, 2026-11-25, 15:05 CET):** claude-sonnet-5-5 through LITMO's card step on
+   the 5 papers Luna and Astra carded (`drafts/scripts/run_sonnet_va_cards.py`, `drafts/round8/va-cards-sonnet.json`;
+   5 calls, 150,763 input and 40,723 output tokens). Agent-API overlap **0.57 - the same as on wine (0.57)**, within
+   the range between different models on these papers (0.34-0.59; sol-Astra 0.59, Sonnet agents-Opus agents 0.56).
+   The agents again write more: 50.8 concepts per paper against API Sonnet's 42.4 (1.2 times; wine 1.25). Two of the
+   five API answers had the same JSON slip as the agents' (`"quote":"...","}`), repaired by LITMO's JSON repair call -
+   the slip comes from the model, not from the agent route. **Result: the Sonnet agents are no stand-in for API
+   Sonnet on VA either.** Their cards are their own condition ("Sonnet via Claude Code agents"); a reportable Sonnet
+   A1 or A2 on VA needs the API (all 50 papers: roughly ten times these 5).
+
+## Hold-out questions from papers outside the corpus - 2026-11-25, code 4eb32ca
+
+The stored hold-out questions come from sol's cards of the 50 corpus papers, so they favour sol's inventory (see the
+Opus-inventory run above). A second set independent of every card set and inventory compared
+(`drafts/scripts/outside_holdout.py`; everything in `drafts/round8/outside-holdout/`):
+
+- **Papers:** 8 VA papers not in the corpus, openly available - Hohman et al. 2018 (VA in deep learning), Saket et al.
+  2019 (task-based effectiveness), Ceneda et al. 2017 (guidance), Federico et al. 2017 (knowledge-assisted VA), Rind et
+  al. 2016 (task cube), Lam, Tory, Munzner 2018 (goals to tasks), Battle, Heer 2019 (exploratory visual analysis),
+  Hullman et al. 2019 (uncertainty visualization evaluation).
+- **Questions written by gpt-6-luna** through LITMO's own upload and card step (8 calls; 64 candidate questions).
+  Luna's VA inventory is not one of the compared conditions. Luna and sol are both gpt-6 models - a writer of another
+  family would be more independent (cross-check with Sonnet cards noted for later).
+- **Selection by LITMO's own rule** (`select_holdout_cqs`, DECISIONS 133/134) on an inventory built from the outside
+  cards only (name grouping, no model): 10 questions from 7 of the 8 papers. Reviewed by the developer before any test, as
+  the tool's hold-out review foresees: 3 removed - one close to another question (guidance and knowledge), "What
+  evidence supports or rejects the hypothesis?" (names no hypothesis), "Why is visualization used in deep learning?"
+  (asks for a reason) - and replaced by the rule's next candidates.
+- **Test:** each ontology 3x by gpt-6-sol on these 10 questions only, from scratch, with the check of partial answers
+  (DECISIONS 164); the team's CQs not re-tested.
+
+| VA ontology | Outside hold-out in full (3 tests) | Majority full / partial / none | Stored hold-out (sol's cards) |
+|---|---|---|---|
+| 8a (sol's inventory) | 5, 6, 6 (5.7) | 6 / 3 / 1 | 4.0 |
+| 8b | 5, 4, 4 (4.3) | 4 / 5 / 1 | 5.3 |
+| 8c | 5, 3, 3 (3.7) | 3 / 6 / 1 | 5.0 |
+| **mean, sol's inventory** | **4.6** | | **4.8** |
+| 9-nolit-a (no literature) | 3, 4, 3 (3.3) | 3 / 6 / 1 | 2.3 |
+| 9-nolit-b | 4, 2, 4 (3.3) | 3 / 6 / 1 | 3.7 |
+| 9-nolit-c | 3, 5, 5 (4.3) | 5 / 4 / 1 | 3.7 |
+| **mean, no literature** | **3.7** | | **3.2** |
+| 9-opusinv-a (Opus inventory) | 4, 5, 4 (4.3) | 4 / 6 / 0 | 3.3 |
+| 8-dsv41r-a (DeepSeek, thinking off) | 5, 5, 4 (4.7) | 5 / 4 / 1 | 4.3 |
+| 8-dsv41r-b | 4, 4, 4 (4.0) | 4 / 5 / 1 | 2.0 |
+| 8-dsv41r-c | 1, 1, 3 (1.7) | 1 / 8 / 1 | 4.7 |
+| **mean, DeepSeek thinking off** | **3.4** | | **3.7** |
+| 8-dsv41t64-a (DeepSeek, thinking on) | 2, 4, 5 (3.7) | 4 / 6 / 0 | 2.3 |
+| 8-dsv41t64-b | 4, 4, 4 (4.0) | 4 / 6 / 0 | 3.3 |
+| 8-expert (sol, two more key-notion links) | 4, 4, 4 (4.0) | 4 / 6 / 0 | - (old check only) |
+| 9-open2 (all model steps DeepSeek, two-pass merge) | 3, 4, 5 (4.0) | 3 / 6 / 1 | 3.7 |
+
+Per question (majority): the guidance question is not answered by any ontology except the Opus-inventory one (in
+part); the deep-learning questions are answered only in part by all; the uncertainty-evaluation question in full
+only by 8a.
+
+**Findings.**
+1. **The literature effect holds on independent questions, smaller and not separable per ontology:** with sol's
+   inventory 4.6, without literature 3.7 (stored set 4.8 against 3.2). The ranges overlap: 8c (3.7) is below
+   9-nolit-c (4.3). Three ontologies per condition do not separate the two; the direction is the same on both sets.
+2. **The Opus inventory is no longer behind:** 4.3, within the range of sol's inventory (3.7-5.7), where the stored
+   set put it below every sol run (3.3). Most of its deficit on the stored set came from questions written from
+   sol's cards - the bias stated above, now shown. One run.
+3. **For the paper:** the hold-out result is reported on the outside set (independent of all card sets), with the
+   stored set as the tool's built-in measure and its bias. Limits: questions written by a gpt-6 model and judged by
+   another; 10 questions; 3 ontologies per condition.
+
+**Further ontologies on the outside set** (2026-11-25, 16:43-16:52 CET, 18 sol calls, same 10 questions, same
+script): the three DeepSeek runs with thinking off, the two with thinking on, the expert version. `9-open2` (all-open
+models) followed on 27 Nov (below): sol's quota had run out (429 "exceeded your current quota").
+4. **Generation by DeepSeek from sol's inventory answers fewer held-back questions than generation by sol:** thinking
+   off 3.4 (1.7-4.7), thinking on 3.7 and 4.0, against 4.6 (3.7-5.7) for sol. The ranges overlap; only the mean
+   of thinking off is close to the no-literature runs (3.7).
+5. **Single ontologies do not keep their place between the two sets:** 8-dsv41r-c is 4.7 on the stored set and 1.7
+   here, 8-dsv41r-b 2.0 and 4.0. Ten questions per set judge an ontology only roughly; compare means of conditions,
+   not single runs.
+6. **The expert version** (4.0) is within the range of 8a-8c (3.7-5.7); the two added key-notion links do not show on
+   these questions (one ontology; its stored hold-out exists only with the old check).
+
+**9-open2 on the outside set** (2026-11-27, 10:17-10:19 CET, code e82ef03, 3 sol calls, same 10 questions, same
+script; the attempt of 26 Nov hung in a KI:connect outage and stored nothing): 3, 4, 5 of 10 in full (**4.0**),
+majority 3 / 6 / 1.
+7. **The ontology built by DeepSeek alone, from its own cards and inventory, is at the level of the DeepSeek
+   generations from sol's inputs** (4.0 against 3.4 with thinking off, 3.7 and 4.0 with thinking on) and within the
+   lower part of sol's range (3.7-5.7). Like all others but the Opus-inventory one it does not answer the guidance
+   question; the two
+   questions it answers differently across the three tests (the evaluation and the task-perspective question: none,
+   partial and full) account for its spread. One generation; for the paper it supports "no loss when every model step
+   runs on an open model", not a ranking.
+
+## A third judge for the tester: Opus 5.5 fills in the blind rating sheets - 2026-11-25, 15:20-15:35 CET
+
+The human ratings are left out for ESWC (time). As a check of sol against a judge of another model family, Opus 5.5
+as Claude Code helper agents filled in the two blind rating sheets of 2026-11-13 (VA 40 items, wine 20; 39
+question-ontology pairs where sol's and Luna's majority verdicts differ, 21 controls where they agree): the same
+instructions, the same blinded documentation (as plain text, same content as the HTML) and items as the human raters,
+one fresh agent per ontology code (9), no key, no tester verdicts, only the three files of its folder
+(`drafts/scripts/opus_judge.py`; `drafts/round8/opus-judge/<code>/ratings.json`, `compare.json`). Covers both domains
+(wine items W-01 to W-20). The task differs from the testers': Opus judges the schema from the documentation, as the
+sheet asks; sol and Luna write sample data and SPARQL queries.
+
+| | n | Opus = sol | Opus = Luna |
+|---|---|---|---|
+| sol and Luna disagree | 39 | 24 | 13 (2 neither) |
+| - VA / wine | 28 / 11 | 17 / 7 | 9 / 4 |
+| controls (sol = Luna) | 21 | 16 | 16 |
+
+Verdicts over all 60 items - full / partial / none: Opus 45 / 14 / 1, sol 35 / 24 / 1, Luna 21 / 31 / 8. Against sol,
+Opus is more lenient on 15 items, stricter on 5, the same on 40; it marked 20 of 60 as a close call.
+
+**Findings.**
+1. **Opus sides with sol more often than with Luna (24 against 13 of 39), but mostly by leniency:** it picks the
+   more generous of the two verdicts in 30 of 39, and sol is the more generous one in 29. Where Luna is the more
+   generous (sol partial, Luna full: 10 items), Opus sides with Luna in 8.
+2. **The three judges differ in level, in the order Luna < sol < Opus** ("full" on 21, 35 and 45 of 60). On the
+   controls Opus agrees with both testers on 16 of 21; the 5 others are partial for both testers, full for Opus.
+3. **For the paper:** sol is no outlier - a judge of another family agrees with it on 40 of 60 items and on most of
+   the agreed controls - but its level is not confirmed: how strict "answered in full" is depends on the judge, and
+   the scores are comparable only within one judge (which is why every reported number uses sol). Not a validation
+   against people; the human ratings follow after ESWC.
+
+## Repair cycle on 8a: three feedback texts, then the repair steps - 2026-11-27, 12:30-12:50 CET, code e086289
+
+Stage E (DECISIONS 171; the external review asked for evidence of preserved decisions, local edits and repair).
+On a copy of 8a, through LITMO's own endpoints, all by gpt-6-sol (`drafts/scripts/repair_cycle.py`; texts, run
+record and result in `drafts/round8/repair-cycle/` and `drafts/round8/VA-run-8a-repaired.project.json`):
+
+1. Three feedback texts, drafted from 8a's class list (not from any tested question), checked against the 30
+   questions tested afterwards, reviewed and changed by the developer before the run
+   (`drafts/round8/repair-cycle/feedback-texts.md`): (1) restructure - Deployment and RapidPrototyping under a new
+   VisualizationDevelopmentProcess; (2) naming and one placement - Tree renamed TreeData and placed under GraphData
+   (against its source, Shneiderman 1996, which lists tree and network side by side), Form renamed VisualForm;
+   (3) deliberate non-modelling - four uncertainty-quantification method classes removed as out of scope, "do not
+   add them again".
+2. The repair steps with work on 8a (dry run): Build hierarchy (10 batches, 53 items), Align with standards (1),
+   Add class restrictions (1, 22 class pairs). Add concepts, Group root classes and Consolidate properties had
+   nothing to do on 8a.
+3. Evaluate 3x and the outside hold-out test by sol on the result. OOPS! off, as in every scripted run (the service
+   answered 503 that day). [Correction 2 Dec: off here only - the other scripts' patch had no effect; see "OOPS! in
+   the reported runs (audit)".]
+
+Calls and tokens: feedback and repair 15 calls (237k input, 29k output; the edit prompts list only the modules in
+focus, 10-20k tokens each, against 20-26k estimated from the full listing), Evaluate 3x 15 calls (402k / 40k), outside
+test 3 calls. No step failed, no batch reverted by the reasoner, three rate-limit waits of 15 s.
+
+| | 8a (before) | After feedback and repair |
+|---|---|---|
+| Classes | 223 | 283 (66 new, 6 removed or renamed) |
+| Classes unchanged (name, parent, definition) | - | 211 of 223 (94.6 %); the 12 others: 8 from the feedback texts (6 removed or renamed, 2 moved), 4 moved under a new `ManipulateOperation` by the hierarchy step (Brehmer & Munzner) |
+| New classes by module | - | Task 29, Provenance 11, Visualization 9, Data 8, Knowledge 4, Uncertainty 3, Model 2; User, Interaction, ApplicationDomain, upper layer 0 |
+| Subclass axioms / restrictions / properties | 23 / 67 / 166 | 34 / 70 / 167 |
+| Reasoner: alone / with sample data | consistent / consistent | consistent / consistent |
+| CQs in full, Evaluate 3x (sol, check of DECISIONS 164) | 9, 9, 9 (9.0; 12 Nov) | 9, 9, 8 (8.7; majority 9) |
+| Stored hold-out in full | 4, 4, 4 (4.0; 12 Nov) | 3, 3, 4 (3.3) |
+| Outside hold-out in full | 5, 6, 6 (5.7; 25 Nov) | 6, 6, 5 (5.7) |
+| Hierarchy: relations realized or declined | 99.3 % | 97.2 % (3 new relations of the added classes open) |
+| Central concepts represented | 100 % | 97.7 % (the 4 removed by feedback 3 count as missing) |
+
+**What the steps did.** The hierarchy step applied 80 operations and declined 41 items with a reason, e.g. "Its
+entries mix data sources, processes, a visualization artifact, and a coupling relationship. They cannot all be
+subclasses of one existing kind of thing", or for a source's broader term "VisualForm is a kind of Finding": "A
+visual configuration is distinct from an observation made during analysis." The restriction step added 3 of 22
+candidate restrictions and declined 19 ("An attribute need not have an assigned field measurement classification").
+The alignment step linked `InformationObject` to `prov:Entity` and two properties to PROV-O superproperties.
+
+**Findings.**
+1. **The team's changes survived 11 repair calls:** TreeData stays under GraphData, VisualForm keeps its name,
+   VisualizationDevelopmentProcess keeps both children, the four removed classes stay removed. The hierarchy step
+   declined Shneiderman's "Tree and Network as new DataType subclasses" with "TreeData already represents trees and
+   is a GraphData subclass" - the team's placement, not the source's. It also added `HierarchicalData` (any
+   hierarchy, not only trees) under DataType and TreeData below it as a second parent - an addition, not a reversal.
+2. **Edits stay local:** 211 of 223 classes unchanged; every change traces to a feedback text or a stated
+   taxonomy. Four modules gained no class.
+3. **The scores do not move:** CQs 8.7 against 9.0, stored hold-out 3.3 against 4.0, outside 5.7 against 5.7 - all
+   within the tester's spread (variance split: tester SD 0.8 on the CQs, 1.1 on the stored hold-out). The 66 new
+   classes (mostly task and provenance taxonomies of the literature) are not what the 30 questions ask for. The repair
+   adds literature coverage at no loss; the CQ test cannot show its worth.
+4. **Preserved decisions - two gaps found** (tool, not model):
+   - *A deletion by feedback is not stored as a decision.* The evaluation then counts the four removed concepts as
+     "missing central concepts" (100 % -> 97.7 %), and a dry run of Add concepts on the result would propose exactly
+     these four again (1 batch). Only the feedback log in the edit prompt ("do not undo them") would stand between
+     them and the ontology. The hierarchy step did not re-propose the two uncertainty-quantification taxonomies, but
+     for a structural reason: with the classes gone, the taxonomies no longer name two existing classes and drop out
+     of the relevant ones - the feedback log was not tested there.
+   - *Declined hierarchy items are stored under the model's wording.* The step stored its 41 declines (decisions
+     74 -> 115), but only 4 under the key of the item it was given (e.g. "Task-by-data-type categories: Tree and
+     Network as new DataType subclasses" instead of "Taxonomy 'Task by data type taxonomy: data types'"). A second run
+     of Build hierarchy would get the same 53 items again (dry run). Restrictions and alignment work as intended:
+     their 19 and 2 declines match the items, and a second run has nothing left (22 -> 0, 2 -> 0 items).
+5. **For the paper:** one cycle on one ontology; it shows that the team's changes survive automatic repair, that
+   edits stay local, and that declined proposals carry reasons - and, honestly, where LITMO does not yet keep a
+   decision (deletions through feedback, hierarchy declines) - fixed the same day (DECISIONS 172).
+
+**Fix and replay (DECISIONS 172, same day).** A class the team removes (feedback or Turtle editor) now stores its
+inventory concept as decided with the team's reason; a decline is stored under the batch item it answers. Replayed on
+this run without model calls: 33 of 41 hierarchy declines find their item (the other 8 remark on disjointness or on
+several taxonomies at once); a second "Build hierarchy" on the repaired ontology would get 22 items instead of 53
+(3 relations of classes the run added, 19 taxonomies applied in part without a stated decline); the four removed
+concepts count as decided and "Add concepts" has nothing left. The scores above are unchanged by the fix (it only
+changes what is stored as decided).
+
+## Concepts of the outside papers in the ontologies with and without literature - 2026-12-02, code f5db478
+
+A check of whether the literature's breadth carries over to papers the generation never saw, with many more items
+than the ten outside hold-out questions and without model calls (`drafts/scripts/outside_concept_coverage.py`;
+results per concept in `drafts/analysis/outside-concept-coverage/`). The concepts are those on the paper cards of the
+8 outside papers above (gpt-6-luna), merged across papers by `concept_key`: 196 concepts, 14 of them on two or more
+cards; 67 are also in the corpus inventory (label or variant), 129 are new to the corpus. A concept counts if its
+term or a synonym matches a class's name or label, as in LITMO's inventory coverage; the links from classes to the
+inventory concepts they were generated for are left out, since only the literature runs have them.
+
+| Outside concepts | n | 8a, 8b, 8c (sol's inventory) | 9-nolit-a, b, c (no literature) | Difference |
+|---|---|---|---|---|
+| All | 196 | 26, 28, 33 (**29.0**, 15 %) | 25, 26, 25 (**25.3**, 13 %) | 3.7 |
+| Also in the corpus inventory | 67 | 26, 27, 33 (28.7, 43 %) | 24, 24, 25 (24.3, 36 %) | 4.3 |
+| New to the corpus | 129 | 0, 1, 0 (0.3) | 1, 2, 0 (1.0) | -0.7 |
+| On 2+ outside cards | 14 | 9, 9, 9 (9.0) | 10, 8, 8 (8.7) | 0.3 |
+
+Classes: 223, 228, 235 against 114, 115, 116.
+
+Two looser counts, not used as a result: with the class links as well, 34.3 against 25.3 (only the literature runs
+have links); with individuals and property names as well, 46.7 against 33.0 without overlap (46-47 against 33), but
+the property match is loose ("Output" counts through `hasTaskOutput`, "Analysis" through `steersAnalysis`).
+
+**Findings.**
+1. **Twice the classes, about 15 % more of the outside concepts.** The literature ontologies hold more of the
+   outside papers' concepts by exact name (29.0 against 25.3), but the ranges touch (26-33 against 25-26) and 8c
+   accounts for most of the difference. Most of their additional classes are concepts of the corpus that the
+   outside papers do not name, at least not in the same words.
+2. **The difference comes only from concepts the outside papers share with the corpus** (43 % against 36 %). Two
+   thirds of the outside concepts are new to the corpus ("task cube", "loss function", "characterize distribution");
+   neither condition has them.
+3. **Same direction as the hold-out questions, not significant on its own:** outside questions 4.6 against 3.7,
+   stored questions 4.8 against 3.2, outside concepts 29.0 against 25.3. The three measures are not independent.
+4. **Limits:** exact name matching misses synonyms in both conditions; the concepts were extracted by one model
+   (gpt-6-luna); three generations per condition; visual analytics is well known to the generating model, so its
+   own knowledge may stand in for part of the literature.
+5. **For the paper:** it supports the existing statement that the literature adds breadth within the corpus and
+   traceability, while a gain on unseen material stays within the spread. It does not show more capable ontologies.
+
+## Definitions of the same concepts with and without literature, rated blind - 2026-12-02, code 9a0982f
+
+The team's questions and the coverage measures do not show whether the literature makes the ontology more precise.
+This check compares the two versions' definitions of the same concepts (`drafts/scripts/build_definition_check.py`,
+`analyse_definition_check.py`; everything in `drafts/definition-check/`).
+
+- **Items:** central inventory concepts that both ontologies of a pair (8a/9-nolit-a, 8b/b, 8c/c) have as a class, by
+  name or label; each concept once, with one pair drawn at random (seed 2026); identical definitions left out.
+  Part 1: 49 concepts, evidence = up to three verbatim quotes from corpus papers (checked against the paper text)
+  with the paper's title, never the card definitions the literature version was written from. Part 2: the 22 of them
+  that the 8 outside papers' cards also name, evidence = quotes from those papers only, which no generation saw.
+- **Blind:** the definitions appear as A and B in random order (literature = A in 21 of 49), without class names; the
+  key is in a separate file.
+- **Questions:** is A correct for the field, is B (yes / partly / no); which is more precise for the field (A / B /
+  equal), "a longer definition is not more precise by itself".
+- **Judges:** two Opus 5.5 helper agents, independently, all 71 items; they could read only the two item files, and
+  neither prompt mentioned the literature or a comparison; the second worked in reverse order and decided B before A.
+  The spreadsheet for a person (first 20 items of part 1) is `definition-check.xlsx`; no person has rated yet.
+
+| | Judge 1: lit / nolit / equal | Judge 2: lit / nolit / equal | Sign test (two-sided, ties out) |
+|---|---|---|---|
+| Part 1 (49, corpus quotes) | 29 / 6 / 14 | 26 / 3 / 20 | p = 0.0001; 0.00002 |
+| Part 2 (22, outside quotes only) | 14 / 2 / 6 | 13 / 0 / 9 | p = 0.004; 0.0002 |
+
+Correct for the field, part 1: literature 42 and 43 "yes" (one "no"), no literature 40 and 43 "yes" (no "no");
+part 2: 20 against 17 "yes" for both judges. The one "no", from both judges, is the literature version of
+"process", narrowed to an evaluation scenario (Lam et al.). Agreement on "more precise": 41 of 49 and 19 of 22.
+
+**Length.** The literature definitions have a median of 21 words against 13 and are longer in 46 of 49 items. The
+longer definition won 42 of 51 (judge 1) and 38 of 42 (judge 2) decided verdicts, so on the whole set length and
+version cannot be separated. On pairs of similar length:
+
+| Pairs | n | Judge 1: lit / nolit / equal | Judge 2: lit / nolit / equal |
+|---|---|---|---|
+| length ratio at most 1.25 | 19 | 10 / 0 / 9 | 5 / 0 / 14 |
+| length ratio at most 1.5 | 31 | 11 / 6 / 14 | 6 / 1 / 24 |
+
+**Findings.**
+1. **The first measure on which the literature visibly improves the ontology:** for the same concepts, the
+   literature definitions were judged more precise far more often than the others, and about as often correct. The
+   judges' reasons name content distinctions the field draws (task against goal and executed interaction;
+   provenance including the human reasoning), not detail as such.
+2. **Not circular:** with quotes only from papers no generation saw (part 2) the result is the same.
+3. **Length is a confound.** On pairs of similar length the literature version never loses, but most pairs are
+   then rated equal and the samples are small.
+4. **The check also finds the opposite case:** the narrowed "process" definition is the only one rated wrong.
+5. **Limits:** both judges are one model (Opus 5.5), so their agreement is not independent confirmation; only
+   concepts both versions have are compared; one generation pair per concept. Before the paper uses it, a person
+   should rate the 20 items of the spreadsheet; a cleaner test would give both generations the same length limit.
+
+## OOPS! in the reported runs (audit) - 2026-12-02, code 1fb7582
+
+Question: in the runs the paper reports, did OOPS! run, and did its fixes change the ontology? Sources: the stored
+projects (`ui.oopsReport`, and the usage the generate response returned, which the scripts store as
+`ui.usageGenerate`), the generation scripts and logs in `drafts/scripts/` (`drafts/scripts/oops_audit.py`). No
+service call. Wine runs are in this table too; `examples/wine/RUNS.md` points here.
+
+How to read the traces. `run_oops_and_fix` (`editing.py`) calls the model ("OOPS! fix") only if OOPS! answered and
+found critical or important pitfalls; "(corrections)" means the server rejected some of the proposed operations and
+asked once more. The report with `fix_applied`, `fixed` and `fix_changes` goes back in the response only; the
+projects keep it only when the UI saved it (`ui.oopsReport`). No script saved it, so **whether a fix call changed
+the ontology is not recorded for any run.**
+
+**The scripts did not switch OOPS! off.** They set `E.check_oops = lambda turtle: []` with `E` =
+`ontology_evaluation`, which never calls `check_oops`; generation uses `editing.check_oops`. Only
+`repair_cycle.py` also patched `editing.check_oops`. The earlier statements "OOPS! off in every scripted run" (this
+file, repair cycle of 27 Nov; the paper plan, 27 Nov) are wrong.
+
+| Run | Generated (CET) | How | OOPS! | Fix call |
+|---|---|---|---|---|
+| 8a, 8b, 8c | 9 Nov 10:18, 10:26; 10 Nov 10:39 | `run_va8_api.py` on the developer's server, no patch | called; result not kept (the generate responses were not kept, only the evaluate ones in `drafts/scripts/results/`) | unknown |
+| 9-nolit-a, -b, -c | 13 Nov 13:32; 14 Nov 16:11, 16:18 | `run_va_ablation.py`, in process | ran, found critical/important pitfalls | made (a and c with corrections); effect not recorded |
+| 9-opusinv-a | 24 Nov 16:22 | `run_va_opusinv.py` | called; no fix call, so either no critical/important pitfall or unreachable - not recorded which | none |
+| 8-dsv41r-a, -b, -c | 9 Nov 11:36, 11:26, 11:27 | `run_va8_dsv41r.py` | ran, found critical/important pitfalls | made, all with corrections; effect not recorded |
+| 8-dsv41t64-a, -b | 25 Nov 11:43, 16:33 | `run_dsv41_thinking64.py` | as 9-opusinv-a | none |
+| 9-open2 | 12 Nov 16:09 | `run_va_open2_generate.py` | ran, found critical/important pitfalls | made, with corrections; effect not recorded |
+| 8a-repaired | 27 Nov (repair of 8a) | `repair_cycle.py` | **switched off** for the feedback steps (`editing.check_oops` patched); the generation is that of 8a | none in the repair |
+| wine 7a, 7b, 7c (sol) | 3 Nov 22:42, 22:48, 22:56 | UI | **unreachable** (`ui.oopsReport`: UNREACHABLE, ConnectTimeout; 7b within the 10-minute pause after it) | none |
+| wine 9-nolit-a, -b, -c | 12 Nov 12:46, 12:51, 12:56 | `run_wine_ablation.py` | ran, found critical/important pitfalls | made (c with corrections); effect not recorded |
+| wine 8-opus-a, 8-sonnet-a | 6 Nov 15:04, 15:01 | `run_claude_wine.py` | ran, found critical/important pitfalls | made; effect not recorded |
+| wine 7-dsv41r-a, -b, -c | 5 Nov 11:20, 11:23, 11:26 | `run_open_models.py` | ran, found critical/important pitfalls | made, all with corrections; effect not recorded |
+| wine 8-open | 6 Nov 17:12 | `run_open_models.py` | ran, found critical/important pitfalls | made, with corrections; effect not recorded |
+
+Findings:
+
+1. **OOPS! ran, with a fix call, in 16 of the 25 reported generations** (VA 9-nolit, 8-dsv41r, 9-open2; wine
+   9-nolit, 8-opus-a, 8-sonnet-a, 7-dsv41r, 8-open). The figures for these runs include whatever the fix changed.
+   Not covered: VA 8a-8c (not recorded), 9-opusinv-a and 8-dsv41t64-a/b (no fix call), wine 7a-7c (unreachable).
+   So the comparisons with and without literature (8a-8c against 9-nolit) and between models may differ by an OOPS!
+   fix on one side only. The fix answers are short (250-2,300 output tokens), but their effect is not measured.
+2. **Effect of the fixes: unknown.** It could be reconstructed only by generating again and keeping the response,
+   or estimated by checking the stored ontologies with OOPS! now (whether critical/important pitfalls remain; this
+   sends the ontologies to the service).
+3. **A user cannot switch OOPS! off.** There is no UI control, setting or environment variable: generation and
+   feedback always call it, Finish (gaps) when a model is set. It is skipped only when the service cannot be
+   reached (then for 10 minutes) or by changing the code. The README says the ontology is sent to OOPS!.
+   [Since DECISIONS 173, the same day: it can, per project in the Generate step or for the server with
+   `LITMO_OOPS=off`, and the project keeps the OOPS! report with what the fix changed.]
+4. **Paper.** The proposed sentence for Section 5.1 ("OOPS! was unreachable or switched off in the reported runs,
+   so no figure includes its checks or fixes") is wrong. Correct: "OOPS! ran in most generations and its critical
+   and important pitfalls went to a fix call, whose effect we did not record; it was unreachable for the three wine
+   runs with gpt-6-sol and switched off in the repair cycle." Section 3 also counts OOPS! among the evaluation
+   measures; `/api/evaluate` does not call it, the Overview shows the report of the last generation or feedback.
+
+## What the reasoner checks repaired after generation - 2026-12-02, code 1830ed1
+
+Question: how often do the generated ontologies have unsatisfiable classes or are inconsistent before LITMO repairs
+them? Source: the generation report each project keeps (`generation_report.modular_report`: `unsatisfiable` - HermiT
+on the ontology without restrictions, the axioms removed to repair it (DECISIONS 147); `restrictions.reasoner` -
+restrictions left out because they made classes unsatisfiable (DECISIONS 125, 158); `invalid_axioms`,
+`dangling_property_refs`; JSON repairs in the usage). No model call (`drafts/scripts/repair_scan.py`, all stored
+generations in `drafts/analysis/repair-scan.json`). Wine runs are in this table too; `examples/wine/RUNS.md` points
+here.
+
+| Reported generations | Reasoner found a problem | Repairs |
+|---|---|---|
+| sol, Opus, Sonnet - 12 checked (VA 8a-8c, 9-nolit-a-c, 9-opusinv-a; wine 9-nolit-a-c, 8-opus-a, 8-sonnet-a) | none | none |
+| DeepSeek V4.1 and the open models - 10 (VA 8-dsv41r-a-c, 8-dsv41t64-a/b, 9-open2; wine 7-dsv41r-a-c, 8-open) | 7 of 10 | see below |
+| wine 7a-7c (sol) | not checked: generated before the repair step existed (3 Nov); consistent in the evaluation | - |
+
+The seven:
+
+| Run | Unsatisfiable classes (axioms removed) | Inconsistent | Restrictions left out (of added) | Other |
+|---|---|---|---|---|
+| VA 8-dsv41r-a | 0 | no | 9 of 68 | 1 invalid axiom, 1 dangling property reference, 1 inverse conflict |
+| VA 8-dsv41r-b | 2 (2 DisjointClasses) | no | 31 of 81 | - |
+| VA 8-dsv41r-c | 0 | no | 28 of 90 | 6 invalid axioms, 1 dangling reference, 1 JSON repair |
+| VA 9-open2 | 0 | no | 2 of 38 | 1 dangling reference, 1 JSON repair |
+| wine 7-dsv41r-a | 1 (1 axiom) | yes, with the sample data; repaired | 0 of 21 | 1 invalid axiom, 1 JSON repair |
+| wine 7-dsv41r-c | 0 | no | 3 of 16 | - |
+| wine 8-open | 1 (1 axiom) | no | 0 of 19 | - |
+
+No reported generation was left with an unsatisfiable class or inconsistent. Development runs with DeepSeek
+(VA 7-dsv41, 8-dsv41, dry runs) show the same pattern with larger numbers (up to 18 unsatisfiable classes; dry4,
+before DECISIONS 158, kept 85).
+
+Findings:
+
+1. **With sol, Opus and Sonnet the reasoner checks found nothing to repair** in any reported generation.
+2. **With DeepSeek V4.1 and the open models they did in 7 of 10:** without them, these ontologies would have had
+   unsatisfiable classes or been inconsistent; most repairs are restrictions left out (up to 31 of 81).
+3. **This is not a comparison with one-shot prompting:** the figures are the module-by-module generation before
+   its repair, not what a single prompt produces. LITMO's syntax cannot be invalid by construction (the model writes
+   structured output, the tool the Turtle), which is a design argument, not a measurement. A one-shot baseline is
+   prepared (`drafts/scripts/oneshot_baseline.py`; results in the next section).
+
+## One-shot baseline: one prompt, one ontology - 2026-12-02, 21:14-21:21 CET, code 1830ed1
+
+Question: does a single prompt give a valid, consistent ontology? Script `drafts/scripts/oneshot_baseline.py`,
+outputs in `drafts/round8/oneshot-baseline/` (raw answers, Turtle, `results.json`). For each domain and model, three
+runs of one call with the use case, the data sources and the team's 10 competency questions from the tested project
+(VA 8a, wine 7a), asking for a complete OWL 2 DL ontology in Turtle with labels, definitions, domains and ranges,
+hierarchy, disjointness and restrictions (prompt domain-independent; no literature, inventory, project context, key
+notions or design decisions). Models: gpt-6-sol (KI:connect), DeepSeek V4.1 Flash (internal gateway, thinking off). Checked
+without repair: parse (rdflib), counts, HermiT (`reasoner_check`, as in LITMO's evaluation). Competency questions
+not tested. Tokens: sol 574 / 10-12k (VA), 408 / 6-7.5k (wine) per call; DeepSeek 567 / 7.6-8.6k, 408 / 3.5-4.8k.
+
+| Run | Parses | Classes | Object / datatype properties | Subclass axioms | Disjointness | Restrictions | HermiT |
+|---|---|---|---|---|---|---|---|
+| VA sol a | yes | 88 | 79 / 5 | 60 | 6 | 16 | consistent, 0 unsatisfiable |
+| VA sol b | yes | 81 | 78 / 5 | 81 | 4 | 20 | consistent, 0 |
+| VA sol c | yes | 96 | 82 / 5 | 100 | 6 | 7 | consistent, 0 |
+| VA DeepSeek a | **no**: line 456, a statement ends with ";" instead of "." | - | - | - | - | - | - |
+| VA DeepSeek b | yes | 65 | 47 / 0 | 82 | 36 | 14 | consistent, 0 |
+| VA DeepSeek c | **no**: line 693, the same error | - | - | - | - | - | - |
+| wine sol a | yes | 21 | 22 / 7 | 8 | 1 | 8 | consistent, 0 (36 individuals) |
+| wine sol b | yes | 23 | 23 / 6 | 12 | 3 | 9 | consistent, 0 after replacing `xsd:gYear` (not an OWL 2 datatype) |
+| wine sol c | yes | 23 | 24 / 8 | 17 | 1 | 10 | consistent, 0 |
+| wine DeepSeek a | yes | 15 | 14 / 4 | 13 | 24 | 13 | consistent, 0 after replacing `xsd:gYear` |
+| wine DeepSeek b | **no**: `rdfs:domain owl:unionOf ( ... )`, not valid Turtle | - | - | - | - | - | - |
+| wine DeepSeek c | **no**: `wine:madeFromGrape owl:ObjectProperty` without `a` | - | - | - | - | - | - |
+
+For comparison, LITMO's reported generations: VA 223-235 classes with literature, 114-116 without (sol), 238-349
+(DeepSeek); wine 67-76 with literature, 41-48 without (sol), 50-76 (DeepSeek); none unparseable (the tool writes the
+Turtle), none left unsatisfiable or inconsistent (previous section).
+
+Findings:
+
+1. **DeepSeek V4.1 wrote invalid Turtle in 4 of 6 one-shot answers** (VA 2 of 3, wine 2 of 3): a missing statement
+   end, a missing `a`, a class expression where Turtle needs a blank node. None of these is possible in LITMO, where
+   the model gives structured output and the tool writes the Turtle. sol's six answers all parse.
+2. **No parseable one-shot answer had an unsatisfiable class or was inconsistent**, but they have few restrictions
+   (7-20) and no sample data; LITMO's reasoner repairs came with its larger axiom sets (up to 90 restrictions). Two
+   answers used `xsd:gYear`, which HermiT rejects; the check replaces it, LITMO's conventions avoid it.
+3. **The one-shot ontologies are smaller:** sol 81-96 classes for VA (LITMO without literature 114-116, with 223-235)
+   and 21-23 for wine (41-48 without, 67-76 with). Whether they answer the competency questions as well is not tested.
+4. **What this supports:** LITMO removes the syntax failures a model like DeepSeek makes in one shot, and catches
+   reasoner problems in larger ontologies; for sol, the one-shot output was valid and consistent, so the difference
+   there is size and traceability, not validity. Three runs per cell; the syntax errors are the kind a parse-and-retry
+   loop would also catch.
+
+## One-shot baseline with matched inputs, and its competency questions - 2026-12-02, 21:33-21:53 CET, code 48cb71c
+
+The first one-shot run (previous section) gave the model more than LITMO's generation gets: the rationale of each
+question, and for wine the tenth question, which LITMO's wine runs got only before testing. Regenerated with the
+inputs LITMO's generation had (`oneshot_baseline.py --matched`: the start projects VA-run-8-start and
+wine-7b-sol, question text only; VA 10 questions, wine 9; prompt otherwise the same), outputs in
+`drafts/round8/oneshot-baseline-matched/`. Then sol's six answers tested 3x by gpt-6-sol with the questions and the
+context of the tested LITMO projects (VA 8a: 10; wine 7a: 10), on the Turtle as written, like the gold standard
+(`drafts/scripts/oneshot_cq_test.py`; the CQ part of Evaluate 3x, no hold-out questions).
+
+**Validity, matched inputs:** sol 6 of 6 parse, all consistent, no unsatisfiable class (VA 86-87 classes, 2-18
+restrictions; wine 26-29 classes, 11-14 restrictions). DeepSeek V4.1: VA 0 of 3 parse (a stray `].` at the end; an
+answer that stops mid-statement after it began to repeat a class, at 9.6k output tokens and without the server
+reporting a cut-off; disjointness statements ending in ";"); wine 3 of 3 parse, one inconsistent
+(wine-dsv41-a), all three with `xsd:gYear`. Both one-shot rounds together: DeepSeek 7 of 12 answers not valid
+Turtle and 1 of the 5 others inconsistent; sol 12 of 12 valid and consistent.
+
+**Competency questions (sol's six):**
+
+| Ontology | Full in runs 1-3 | Mean | Majority full / partial / none |
+|---|---|---|---|
+| VA one-shot a | 8, 9, 8 | 8.3 | 8 / 2 / 0 |
+| VA one-shot b | 10, 10, 10 | 10.0 | 10 / 0 / 0 |
+| VA one-shot c | 9, 9, 9 | 9.0 | 9 / 1 / 0 |
+| wine one-shot a | 10, 10, 10 | 10.0 | 10 / 0 / 0 |
+| wine one-shot b | 9, 10, 10 | 9.7 | 10 / 0 / 0 |
+| wine one-shot c | 8, 10, 9 | 9.0 | 9 / 1 / 0 |
+
+LITMO with sol, same questions (Evaluate 3x on 10-14 Nov, check of DECISIONS 164): VA 8a-8c 9.0, 8.0, 8.0 (8.3),
+without literature 8.3; wine 7a-7c 9.7, 9.3, 8.3 (9.1), without literature 9.0.
+
+**A test artefact, found and removed:** the VA one-shot files declare only `va:`, not `:`. The test passes the
+tester only the ontology's own prefixes, and sol at times writes sample data and queries with `:` - such a run
+loses every question (sample data ignored, "Prefix ':' not bound"; first VA test: 0, 0, 9 / 10, 0, 10 / 0, 0, 0
+full). An added `@prefix :` line did not help (rdflib keeps one prefix per namespace, so the test dropped it while
+the tester used it: all failed). The results above come from the same graph written again by rdflib with `:` as the
+only prefix of its namespace (isomorphic to the answer; formatting and comments lost), as in LITMO's own files. Both
+discarded rounds are kept (`cq-test-va-unbound-prefix.json`, `cq-test-va-double-prefix.json`). LITMO's reported
+results are not affected: LITMO's Turtle always binds `:`; the wine one-shot files and the gold standard did too.
+
+Calls: generation 6 sol (2.3k input, 53.6k output) and 6 DeepSeek; tests 56 sol calls (469k input, 234k output), of
+which 25 in the two discarded VA rounds.
+
+Findings:
+
+1. **On the team's questions, one prompt does as well as LITMO:** sol's one-shot ontologies answer 9.1 of 10 (VA)
+   and 9.6 (wine), against 8.3 and 9.1 for LITMO with literature and 8.3 and 9.0 without. The differences are
+   within the spread of tests and generations (about 1.0 and 0.9) and tested on a different day, but they do not
+   favour LITMO. Ten questions, written by the team and given to the model, do not measure what LITMO adds.
+2. **What LITMO adds, then:** valid and consistent output with a model like DeepSeek V4.1 (7 of 12 one-shot
+   answers invalid Turtle, LITMO none, by construction); size (VA 86-87 classes one-shot, 114-116 LITMO without
+   literature, 223-235 with); the literature's concepts, definitions and sources (outside concepts, definition
+   check, traceability). Hold-out questions were not tested on the one-shot ontologies.
+3. **For the paper:** a one-shot comparison on the team's questions would show no advantage for LITMO; the honest
+   statement is that the team's questions are answered by any reasonable ontology of the domain (as the run without
+   literature already showed), and LITMO's contribution lies elsewhere.
+4. **A weakness of the test:** an ontology that does not bind `:` can lose whole test runs. Not relevant for
+   LITMO's own ontologies, but for testing external ones (as the gold standard) the test should bind `:` to the
+   ontology's namespace itself.
+
+## Concept coverage of the one-shot ontologies - 2026-12-02, 22:05 CET, code 48cb71c
+
+How many concepts the one-shot ontologies (two previous sections) have as classes, against LITMO's with and without
+literature. No model calls (`drafts/scripts/oneshot_concept_coverage.py`, outputs in
+`drafts/analysis/oneshot-concept-coverage/`). Same matching as the outside-concept analysis: `ConceptIndex` with
+`concept_key`, names and labels only, LITMO's class links to the inventory stripped, so every ontology is matched by
+the same rule; "class or other" also counts a property or an individual. The one-shot Turtle is read as written
+(named `owl:Class` with its `rdfs:label`; class unions and other anonymous classes not counted, so wine has fewer
+classes here than in the validity table). Concept sets: VA the 196 concepts of the 8 papers outside the corpus, and
+the 176 central concepts of the VA inventory (8a); wine the 12 central concepts of the wine inventory (7a).
+
+| Concepts | Ontologies | Classes | As class (mean) | Per 100 classes | Class or other (mean) |
+|---|---|---|---|---|---|
+| VA outside (196) | LITMO with literature 8a-8c | 223-235 | 26, 28, 33 (29.0, 15 %) | 12.7 | 46.7 |
+| | LITMO without literature 9-nolit a-c | 114-116 | 25, 26, 25 (25.3, 13 %) | 22.0 | 33.0 |
+| | one-shot sol, matched inputs | 86-87 | 10, 9, 11 (10.0, 5 %) | 11.5 | 22.0 |
+| | one-shot sol, first round | 81-96 | 10, 9, 12 (10.3, 5 %) | 11.7 | 23.3 |
+| | one-shot DeepSeek, first round (the one that parses) | 65 | 12 (6 %) | 18.5 | 21 |
+| VA central (176) | LITMO with literature | 223-235 | 108, 105, 107 (106.7, 61 %) | 46.6 | 137.0 |
+| | LITMO without literature | 114-116 | 45, 47, 47 (46.3, 26 %) | 40.3 | 58.7 |
+| | one-shot sol, matched inputs | 86-87 | 23, 22, 24 (23.0, 13 %) | 26.5 | 42.0 |
+| | one-shot sol, first round | 81-96 | 15, 21, 22 (19.3, 11 %) | 21.9 | 39.0 |
+| | one-shot DeepSeek, first round | 65 | 23 (13 %) | 35.4 | 36 |
+| wine central (12) | LITMO with literature 7a-7c | 67-76 | 7, 10, 10 (9.0, 75 %) | 12.8 | 10.0 |
+| | LITMO without literature 9-nolit a-c | 41-48 | 10, 10, 10 (10.0, 83 %) | 22.6 | 11.0 |
+| | one-shot sol, matched inputs | 22-26 | 2, 5, 2 (3.0, 25 %) | 12.7 | 6.7 |
+| | one-shot sol, first round | 18-23 | 2, 2, 3 (2.3, 19 %) | 11.1 | 7.3 |
+| | one-shot DeepSeek, matched inputs | 13-31 | 5, 5, 3 (4.3, 36 %) | 21.0 | 5.7 |
+| | one-shot DeepSeek, first round | 14 | 4 (33 %) | 28.6 | 5 |
+
+Findings:
+
+1. **The one-shot ontologies cover far fewer concepts.** Of the 196 outside concepts, sol's one-shot ontologies
+   have 10 as classes, LITMO 25.3 without literature and 29.0 with; of the VA inventory's central concepts 23,
+   against 46.3 and 106.7; of wine's 12 central concepts 3, against 10.0 and 9.0. Counting properties and
+   individuals as well narrows the gap but keeps the order (VA outside 22 / 33 / 46.7).
+2. **The gap to LITMO without literature is size and choice, more choice.** The one-shot ontologies are smaller (VA
+   86-87 classes against 114-116; wine 22-26 against 41-48) and also hit fewer concepts per class (VA outside 11.5
+   per 100 classes against 22.0; wine 12.7 against 22.6). At its own rate, a one-shot ontology of LITMO's size would
+   have about 13 of the outside concepts, not 25. Same model, same inputs (use case, data sources, questions), no
+   literature in either: what differs is LITMO's process (key notions, modules, generation per module).
+3. **With literature, the central concepts are partly by construction:** LITMO's generation sees the inventory, so
+   61 % of its central concepts as classes is expected; the fair comparisons are the outside concepts (29.0 / 25.3 /
+   10.0) and LITMO without literature against one-shot on the central concepts (46.3 / 23.0), as neither saw the
+   inventory. On wine, LITMO without literature matches LITMO with it (10.0 / 9.0); the 12 central wine concepts are
+   common terms a model knows.
+4. **The rationales of the first round made no difference** (VA outside 10.3 against 10.0; central 19.3 against 23.0;
+   wine 2.3 against 3.0).
+5. **DeepSeek's few parseable answers cover about as much as sol's** (VA outside 12, central 23; wine 4.3) - with
+   one parseable VA answer of six, no more than an indication.
+6. **Limits:** names and labels only; a concept a class covers under another name is not counted (for every
+   ontology alike). The outside concepts are what 8 papers name, not what an ontology must have; coverage says how
+   much of the literature's vocabulary an ontology can record, not whether its classes are right. Together with the
+   previous section: on the team's ten questions one prompt does as well; on the domain's concepts beyond them it
+   covers less than half of what LITMO covers without literature and about a third with it.
+
+## One-shot ontologies on the outside hold-out questions - 2026-12-02, 22:44-22:46 CET, code 48cb71c
+
+sol's three VA one-shot ontologies with matched inputs, tested 3x by gpt-6-sol on the 10 questions from the 8 papers
+outside the corpus - the questions, tester and check (DECISIONS 164) of LITMO's outside test on 25 Nov, context
+block of VA 8a, the Turtle as written with `:` bound (as in the CQ test above).
+`drafts/scripts/oneshot_outside_holdout.py`, results `drafts/round8/oneshot-baseline-matched/outside-holdout.json`.
+18 sol calls (6 per ontology; 144k input, 41k output).
+
+| Ontology | Classes | Full in runs 1-3 | Mean | Majority full / partial / none |
+|---|---|---|---|---|
+| VA one-shot a | 86 | 1, 2, 1 | 1.3 | 1 / 8 / 1 |
+| VA one-shot b | 87 | 1, 2, 1 | 1.3 | 1 / 9 / 0 |
+| VA one-shot c | 87 | 1, 1, 1 | 1.0 | 1 / 9 / 0 |
+| **one-shot, mean** | | | **1.2** | |
+| LITMO with literature 8a / 8b / 8c (25 Nov) | 223-235 | 5, 6, 6 / 5, 4, 4 / 5, 3, 3 | 5.7 / 4.3 / 3.7 (**4.6**) | |
+| LITMO without literature a / b / c (25 Nov) | 114-116 | 3, 4, 3 / 4, 2, 4 / 3, 5, 5 | 3.3 / 3.3 / 4.3 (**3.7**) | |
+
+Per question, ontologies answering in full in all 3 runs (one-shot / LITMO with / LITMO without literature, of 3
+each): Q3 findings and insights 3 / 3 / 3; Q1 analysis processes and their inputs 0 / 3 / 3; Q4 visualization types
+evaluated for a task 0 / 3 / 2; Q10 task perspective why or how 0 / 2 / 0 (one-shot 1, 1, 0 runs of 3); Q2, Q6, Q9
+no ontology; Q5, Q7, Q8 now and then in LITMO's, never in the one-shot ones.
+
+Findings:
+
+1. **On questions the model did not see, the one-shot ontologies fall far behind:** 1.2 of 10 in full, against 3.7
+   for LITMO without literature and 4.6 with. On the team's own ten questions they scored 9.1 (LITMO 8.3 and 8.3).
+   Ten given questions are answered by any of them; questions from the domain's literature separate them.
+2. **The order matches the concept coverage** (outside concepts as classes: 10.0 / 25.3 / 29.0). Most of the gap
+   lies between one-shot and LITMO without literature (2.5 questions; same model and inputs), less between LITMO
+   without and with literature (0.9) - as in the coverage.
+3. **Answers are partial rather than absent:** one-shot majority 8-9 of 10 partial. The ontologies have a place for
+   the topic but not the distinction the question asks for (Q1, stated gap in all 9 runs: no input relation or class
+   for explicit knowledge and specifications).
+4. **Limits:** tested a week after LITMO's ontologies (25 Nov), with the same questions, tester and check; earlier
+   the three runs of one test differ by up to 2 questions (8c: 5, 3, 3; without literature b: 4, 2, 4), and the
+   one-shot means lie 2.4 below the lowest LITMO ontology (3.3). **Same-day re-test** (22:49-22:50 CET, 6 sol calls,
+   `drafts/scripts/outside_holdout_retest.py`, `drafts/round8/outside-holdout/retest-2026-12-02.json`, the 25 Nov
+   results left as they were): LITMO without literature a, tested exactly as on 25 Nov, 3, 4, 4 in full (3.7; 25 Nov
+   3, 4, 3, 3.3), majority 3 / 6 / 1 as on 25 Nov. The day does not explain the gap. Three ontologies each, one
+   domain; the wine CQ4OE questions are not tested yet.

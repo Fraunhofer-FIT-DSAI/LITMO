@@ -25,9 +25,62 @@ What the tool can do:
 Supported LLM providers: Anthropic (Claude), OpenAI, Google Gemini, RWTHgpt / KI:connect, and any
 OpenAI-compatible endpoint.
 
-**Contents:** [Quick start](#quick-start) · [Deployment](#deployment) · [Architecture](#architecture) ·
+**Contents:** [What it can and cannot do](#what-it-can-and-cannot-do) · [Quick start](#quick-start) · [Deployment](#deployment) · [Architecture](#architecture) ·
 [User manual](#user-manual) · [Troubleshooting](#troubleshooting) · [Further documentation](#further-documentation) ·
 [Maintenance and citing](#maintenance-and-citing)
+
+---
+
+## What it can and cannot do
+
+Measured on two example projects - visual analytics (a corpus of about 50 papers) and wine (5 sources) - with
+gpt-6-sol as the model and as the tester of the competency questions; three generations per configuration, each
+tested three times. Every run, with its inputs and limits, is in [`examples/va/RUNS.md`](examples/va/RUNS.md) and
+[`examples/wine/RUNS.md`](examples/wine/RUNS.md).
+
+**It can**
+
+- **Draft a complete OWL 2 ontology** from a use case and competency questions, with or without literature. The model
+  answers in structured edits and the server writes the Turtle, so the file is always valid Turtle. The ontologies
+  answered 8-9 of the team's 10 questions in full (visual analytics 8.3, wine 9.1; mean of three generations).
+- **Show where a class comes from**: classes based on the literature carry their papers (`dct:source`), and their
+  definitions a page and a quote that is checked against the paper text.
+- **Check what it produces**: the HermiT reasoner after generation and after every repair package (a package that
+  makes classes unsatisfiable is corrected or rolled back), OOPS!, and each competency question as a SPARQL query on
+  sample data.
+- **Cover more of a domain than a single prompt.** Against one prompt with the same inputs and model, LITMO's
+  ontologies had 2.5-3 times as many of the concepts named in 8 papers outside the corpus as classes, and answered
+  3.7-4.6 instead of 1.2 of 10 questions taken from those papers (visual analytics).
+- **Hold up against a published ontology on its own questions**: on the five CQ4OE questions of the wine ontology
+  `sub_wine`, the generated ontologies scored 4.7 of 5 and `sub_wine` 3.0, with the same tester.
+- **Run in-house**: with a model you host yourself (tested: DeepSeek V4.1 Flash) and with OOPS! switched off, your
+  documents and the ontology stay on your systems. The server still fetches public vocabularies and looks up
+  prefixes on prefix.cc when you ask it to; neither sends project content.
+
+**It cannot, or not yet**
+
+- **Replace domain experts.** The model proposes and the team decides. The generated ontologies have not yet been
+  rated by domain experts. The scores above come from a model as tester: it checks whether sample data and a query
+  answer a question, not whether an expert would model it that way.
+- **Reliably answer questions it was not built for**: of 10 questions from papers outside the corpus, 4.6 were
+  answered in full with literature and 3.7 without.
+- **Score higher than one prompt on the questions you give it.** A single prompt with the same questions answered
+  them as well (visual analytics 9.1, wine 9.6). What LITMO adds lies in what the questions do not name.
+- **Show a large effect of the literature on a domain the model already knows.** Without literature the team's
+  questions were answered as well (8.3 and 9.0). The literature added sources, definitions that two model judges
+  rated more precise in a blind comparison (not yet confirmed by people), and a few more concepts (29.0 against 25.3
+  of 196 outside concepts). Domains a model knows little about have not been tested.
+- **Give the same ontology twice.** Generations and test runs differ: the three generations of one configuration
+  were up to 1.4 of 10 questions apart (wine 8.3-9.7).
+- **Do as well with every model.** With DeepSeek V4.1 the wine ontologies answered 6.2 of 10 (gpt-6-sol 9.1); with
+  DeepSeek and the open models, 7 of 10 generations needed reasoner repairs, with gpt-6-sol, Claude Opus and Sonnet
+  none of 12.
+- **Read every OWL construct of an existing ontology.** It reads classes, properties, individuals, superclasses and
+  simple class restrictions (some, only, cardinalities); hasValue restrictions, enumerations, unions and complements
+  are left out and counted in the import report. OWL/XML and scanned PDFs without OCR are not read.
+- **Serve several people on one instance**: no login and no locking (see [Running for a team](#running-for-a-team)).
+- **Keep your documents in-house with a cloud model**: the papers, data descriptions and the ontology go to the model
+  provider you choose (see [Security notes](#security-notes)).
 
 ---
 
@@ -82,6 +135,7 @@ server process stops.
 | Setting | Default | Purpose |
 |---|---|---|
 | `ODT_SESSION_DIR` (environment variable) | `data/sessions` next to `app.py` | Where projects are stored |
+| `LITMO_OOPS=off` (environment variable) | not set (OOPS! on) | Switches the OOPS! check off for every project on this server, so no ontology leaves your systems except to the LLM provider |
 | `--port` (uvicorn) | 8000 | Server port |
 | `--host` (uvicorn) | `127.0.0.1` | Only reachable from this machine; see [Running for a team](#running-for-a-team) |
 
@@ -133,7 +187,9 @@ the same browser cannot read or change the projects (DECISIONS 117).
 - **Uploaded documents are sent to the LLM provider you choose.** Do not upload anything your provider agreement
   does not cover.
 - **Ontologies are sent to OOPS!** The Turtle of every generated ontology goes to `oops.linkeddata.es` for the
-  quality check.
+  quality check, unless it is switched off: per project with "Check with OOPS!" in the Generate step (saved with the
+  project), or for the whole server with `LITMO_OOPS=off`. The project keeps the last OOPS! report, including what the
+  automatic fix changed or that the check was switched off.
 
 ### Updating the design-pattern catalog
 
@@ -312,7 +368,7 @@ with the corpus.
 so **Medium** or **Low** costs less, possibly at the price of weaker ontologies. **Default** keeps each provider's
 own setting: Claude thinks at high effort (paper cards at medium), other models at their default. The choice only
 ever lowers the effort of a step, it never raises it (paper cards stay at medium with **High**). Most
-OpenAI-compatible servers accept it (tested: KI:connect, FhGenie); one that does not answers with an error.
+OpenAI-compatible servers accept it (tested: KI:connect and an institute-internal gateway); one that does not answers with an error.
 
 ### 2 · Use case and data
 
@@ -528,6 +584,7 @@ actions: **Evaluate**, **Evaluate 3×** and the report download. Below it, five 
 | **Die Antwort des Modells wurde nach N Tokens abgeschnitten** (the answer was cut off) | The model hit its output limit. Generation runs module by module, so this concerns one module: use a model with a larger output limit, or split the key notion into two. |
 | **None of the model's N changes could be applied** | The feedback produced only invalid changes, e.g. names that do not exist. The ontology is unchanged; rephrase the feedback with the exact class names. |
 | **OOPS! check could not be completed** | `oops.linkeddata.es` did not answer. The ontology is fine; the check is simply missing. Generate or refine again later. |
+| **OOPS! check switched off** | The project setting in the Generate step, or `LITMO_OOPS=off` on the server. The ontology was not sent and not checked. |
 | **no extractable text – scanned PDF without OCR?** | The PDF contains only images. Run OCR on it first. |
 | **It looks like OWL/XML** | Save the ontology as RDF/XML or Turtle (e.g. in Protégé) and upload it again. |
 | **Project restored. Please enter your API key again** | Keys are never stored. Enter it in step 1. |

@@ -2,6 +2,107 @@
 
 Inputs and what to record: [README.md](README.md). Newest run first.
 
+**Not in the public repository:** `drafts/` (the developer's working folder with the scripts and result files
+these runs refer to) and the paper plan; "the internal gateway" is an institute-internal OpenAI-compatible
+endpoint for open models; see the note at the top of [`../va/RUNS.md`](../va/RUNS.md).
+
+
+## Concept coverage of the one-shot ontologies - 2026-12-02, 22:05 CET, code 48cb71c
+
+Table and findings in `examples/va/RUNS.md`, section of the same name (no model calls). Wine in short: of the 12
+central concepts of the wine inventory, sol's one-shot ontologies (22-26 named classes) have 2, 5 and 2 as classes
+(3.0), LITMO 10.0 without literature (41-48 classes) and 9.0 with (67-76); DeepSeek's matched answers 4.3.
+
+
+## One-shot baseline with matched inputs, and its competency questions - 2026-12-02, 21:38-21:46 CET, code 48cb71c
+
+Table and findings in `examples/va/RUNS.md`, section of the same name. Wine in short: the inputs LITMO's generation
+had (9 questions, question text only); sol's three answers parse, are consistent (26-29 classes) and answer 10.0,
+9.7 and 9.0 of the 10 tested questions (LITMO 9.1 with literature, 9.0 without); DeepSeek's three parse, one is
+inconsistent, all use `xsd:gYear`.
+
+
+## One-shot baseline - 2026-12-02, 21:19-21:21 CET, code 1830ed1
+
+Table and findings in `examples/va/RUNS.md`, section "One-shot baseline". Wine in short: sol 3 of 3 parse, 21-23
+classes, consistent (one after replacing `xsd:gYear`); DeepSeek V4.1 2 of 3 do not parse, the third has 15 classes,
+consistent after replacing `xsd:gYear`. LITMO's wine runs: 41-48 classes without literature, 67-76 with (sol).
+
+
+## What the reasoner checks repaired after generation - 2026-12-02, code 1830ed1
+
+The wine runs are in the table of `examples/va/RUNS.md`, section of the same name. In short: sol, Opus and Sonnet
+(9-nolit-a-c, 8-opus-a, 8-sonnet-a) nothing to repair; 7a-7c not checked (generated before the step existed);
+7-dsv41r-a one unsatisfiable class and inconsistent with the sample data, both repaired; 7-dsv41r-c 3 of 16
+restrictions left out; 8-open one unsatisfiable class repaired.
+
+
+## OOPS! in the reported runs (audit) - 2026-12-02, code 1fb7582
+
+The wine runs are in the table of `examples/va/RUNS.md`, section of the same name. In short: 7a-7c (sol) OOPS!
+unreachable; 9-nolit-a to -c, 8-opus-a, 8-sonnet-a, 7-dsv41r-a to -c and 8-open: OOPS! ran, found critical or
+important pitfalls and a fix call was made, whose effect was not recorded. The scripts' patch
+`E.check_oops = lambda turtle: []` had no effect.
+
+
+## Paper cards by Opus 5.5 as Claude Code helper agents against the API - 2026-11-24, code f12d8d3 (stage A1)
+
+Can cards made without API costs stand in for API cards? For each of the five sources, a fresh helper agent (Opus 5.5
+in Claude Code, empty context) got LITMO's exact card messages (system and user, built by `build_card_prompt` from
+the same project copy as the API run of 2026-11-06) and answered once, without searching or re-checking quotes. The
+answers went through LITMO's JSON parsing and `clean_card` (quote check against the same text)
+(`drafts/scripts/agent_cards_prepare.py`, `agent_cards_compare.py`; `drafts/round8/agent-cards/`). Differences
+that remain: Claude Code's own system prompt around LITMO's, its sampling settings (the API run used LITMO's effort
+"medium"), no token count per call. The five agents used about 435,000 tokens of the developer's Claude subscription (70,000-130,000
+per source), no API costs.
+
+| Measure, five sources | Agent vs API Opus | Two different API models (sol, Sonnet, Astra, Luna, DeepSeek, Opus) |
+|---|---|---|
+| Concepts | 240 vs 227 (per source 55/55, 40/42, 45/40, 60/58, 40/32) | 109-221 in all |
+| Quotes found in the text | 95-100 % (one missed) | 84-100 % |
+| Concept overlap per source (Jaccard, mean) | **0.71** | 0.31-0.57 |
+| Concepts named by 2+ sources (name grouping) | 28 vs 29, 22 shared (Jaccard 0.63) | Jaccard 0.14-0.57 |
+
+**Finding.** The agent cards are closer to the API Opus cards than any two API models are to each other, on every
+measure. There is no second API Opus run, so how much two API Opus runs differ is not known; the agent may be as
+close as such a rerun or a little less. Reported as its own condition: "Opus 5.5 via Claude Code helper agents
+(LITMO's prompt verbatim, single pass)", checked here against API Opus.
+
+**Stage A2 the same way** (`drafts/scripts/agent_inventory_wine.py`; `drafts/round8/agent-inventory-wine/`): gpt-6-sol's
+frozen cards merged by an Opus helper agent with LITMO's exact merge messages (one call, as for every wine merge); the
+answer went through LITMO's own `build_inventory`. About 65,000 plan tokens.
+
+| Merge of sol's cards by | Concepts | Named by 2+ sources | Themes | Conflicts | Central concepts shared with sol's merge |
+|---|---|---|---|---|---|
+| Opus (agent) | 99 | 17 | 9 | 3 | 15 of 15 (Jaccard 0.88) |
+| gpt-6-sol | 102 | 15 | 7 | 5 | - |
+| gpt-6-luna | 102 | 15 | 8 | 3 | 15 of 15 (1.0) |
+| DeepSeek V4.1 | 85 | 18 | 8 | 7 | 8 of 15 (0.32) |
+
+The agent merges like sol and Luna and adds two central concepts by merging synonyms; DeepSeek merges more. There is
+no API Opus merge to check this against; it rests on the A1 check above.
+
+**The same check for Sonnet 5.5 - does not pass clearly** (2026-11-25; answers in `drafts/round8/agent-cards/*/answer-sonnet.json`,
+`drafts/round8/agent-inventory-wine/answer-sonnet.json`; `agent_cards_compare.py answer-sonnet.json`,
+`agent_inventory_wine.py apply answer-sonnet.json`). The agents reported running as claude-sonnet-5-5, the model of the
+API cards of 2026-11-06. About 0.47 million plan tokens.
+
+| Measure, five sources | Sonnet agent vs API Sonnet | Opus agent vs API Opus | Two different API models |
+|---|---|---|---|
+| Concepts | 160 vs 128 | 240 vs 227 | 109-221 |
+| Quotes found | 74-100 % (WineGraph 74 %) | 95-100 % | 84-100 % |
+| Concept overlap per source (Jaccard) | 0.57 | 0.71 | 0.31-0.57 |
+| Central concepts shared (Jaccard) | 0.41 | 0.63 | 0.24-0.57 |
+
+The Sonnet agents are only as close to API Sonnet as the closest pair of different models (sol-Luna 0.57) and as
+close to sol (0.54); they write 25 % more concepts. Unlike Opus, Sonnet via helper agents is no checked stand-in for
+API Sonnet - at most its own condition. The check is what showed it.
+
+Merge of sol's cards by a Sonnet agent (one call; the agent edited its answer once after writing, removing a concept
+listed in two themes - LITMO drops such duplicates itself): 101 concepts, 16 central, 9 themes, 4 conflicts; all 15 of
+sol's central concepts (Jaccard 0.94; Opus agent 0.88, Luna 1.0, DeepSeek 0.32). The strong models merge sol's wine
+cards almost alike; as Sonnet's A2 result it is not checked (see above).
+
 
 ## Without literature (ablation) - 2026-11-12, 12:44-12:59 CET, code 586535f, gpt-6-sol
 
@@ -53,9 +154,9 @@ than sol on wine (old check: about 1.2 points).
 (5.3-7.0), sol's three 9.1 (8.3-9.7): on wine the gap between the generating models stays about three questions, while
 on VA the DeepSeek generations from sol's inputs reach sol's level (8.0 against 8.3).
 
-## Paper cards and inventories by six models - 2026-11-06, 15:11-16:20 CET, code b1eca0d (stage A1, PAPER.md)
+## Paper cards and inventories by six models - 2026-11-06, 15:11-16:20 CET, code b1eca0d (stage A1 of the paper plan)
 
-**Setup.** The five wine sources extracted to paper cards by gpt-6-sol, DeepSeek-V4.1-Flash (FhGenie, thinking off),
+**Setup.** The five wine sources extracted to paper cards by gpt-6-sol, DeepSeek-V4.1-Flash (internal gateway, thinking off),
 claude-sonnet-5-5, claude-opus-5-5 and gpt-6-astra (KI:connect, 16:12-16:20), from the round 7 copy; gpt-6-luna's
 cards are those of the v0.2 walkthrough. Then one concept inventory per card set, **all merged by gpt-6-sol** (one
 call each), so that the differences come from the cards alone. Two inventory concepts match when their label or
@@ -105,7 +206,7 @@ measure against concepts marked by hand is still to come.
 
 ### The merge varied, and the first all-open run (17:10-17:12 CET)
 
-**Stage A2:** gpt-6-sol's cards merged into an inventory by three models (one call each; DeepSeek on FhGenie,
+**Stage A2:** gpt-6-sol's cards merged into an inventory by three models (one call each; DeepSeek on the internal gateway,
 thinking off). File: `drafts/round8/wine-inventories-a2.json`.
 
 | Cards by | Merged by | Concepts | Central | Themes | Conflicts |
@@ -258,7 +359,7 @@ DeepSeek `dsv41r-c`), tested by Luna the same way; 43 Luna calls (4-13 per ontol
 
 - Numbers of different testers are never compared; every comparison names its tester.
 - For the paper: Luna as the one tester for all runs would allow many more runs; sol as a check on a few. The choice
-  is an open decision in `PAPER.md`.
+  is an open decision in the paper plan.
 
 ## Round 7 - 2026-11-03/04: the method fix, sol, seven models, and the gold standard re-tested (DECISIONS 140-146)
 
@@ -286,7 +387,7 @@ tested its own ontology** - so the numbers of different models are not directly 
 | 7-gemma-a (ff5dcf4) | gemma-4-31b-it (Open WebUI) | 34 (25) | 6 | `Meal` unsatisfiable / same | 8, 6, 6 (6.7) | 3.7 |
 | 7-gemma-b | gemma-4-31b-it | 35 (23) | 4 | `Meal` unsatisfiable / same | 6, 6, 4 (5.3) | 3.0 |
 | 7-gemma-c | gemma-4-31b-it | 39 (26) | 5 | `Meal` unsatisfiable / same | 5, 2, 5 (4.0) | 2.7 |
-| 7-dsv41-a (ff5dcf4 + 145) | DeepSeek-V4.1-Flash (FhGenie), thinking off | 67 (46) | 22 | not checked: `DisjointClasses(RedWine, RedWine)` | 2, 1, 6 (3.0) | 1.7 |
+| 7-dsv41-a (ff5dcf4 + 145) | DeepSeek-V4.1-Flash (internal gateway), thinking off | 67 (46) | 22 | not checked: `DisjointClasses(RedWine, RedWine)` | 2, 1, 6 (3.0) | 1.7 |
 | 7-dsv41-b | DeepSeek-V4.1-Flash, thinking off | 67 (60) | 12 | 4 unsatisfiable / inconsistent | 4, 1, 3 (2.7) | 1.7 |
 | 7-dsv41-c | DeepSeek-V4.1-Flash, thinking off | 39 (31) | 16 | `Country` unsatisfiable / inconsistent | 5, 3, 3 (3.7) | 2.0 |
 | 7-oss-a (ce02a1c) | gpt-oss-120b (KI:connect) | 43 (37) | 12 | ok / ok | 5, 8, 5 (6.0) | 3.0 |
@@ -294,7 +395,7 @@ tested its own ontology** - so the numbers of different models are not directly 
 | 7-oss-c | gpt-oss-120b | 38 (30) | 7 | ok / inconsistent | 3, 5, 4 (4.0) | 2.3 |
 
 Failed attempts, not in the table: qwen3.8-27b with thinking (two generations, the plan call ran past the client's 10
-minutes three times each); deepseek-v4-flash on Open WebUI (three generations) and DeepSeek-V4.1-Flash on FhGenie with
+minutes three times each); deepseek-v4-flash on Open WebUI (three generations) and DeepSeek-V4.1-Flash on the internal gateway with
 thinking (three generations): the plan call spent all 32,000 output tokens thinking (129,000 characters, no answer).
 Model calls per run: 10-11 for the generation, 7-10 for Evaluate 3x, whatever the model.
 
@@ -313,6 +414,41 @@ classes) and tested with the same five questions:
 | What grapes are used to make Bordeaux wine? (CQnew1) | 3 of 3 | 3 of 3 | 3 / 3 / 3 |
 | **Mean in full per run** | **3.0 of 5** | **3.0 of 5** | **4.3 / 4.7 / 3.7 (4.2)** |
 
+**Re-tested with its full semantics and the current check** (2026-11-27, 10:17-10:20 CET, code e82ef03, 15 sol
+calls; `drafts/scripts/gold_retest.py`, results `drafts/round7/gold-retest.json`; asked by the external review of
+the paper draft, DECISIONS 171). The comparison above judged the gold standard through LITMO's import, which keeps class
+definitions only as far as the project format holds them (9,143 characters of Turtle), and before the check of
+partial answers (DECISIONS 164). Now the gold standard was tested twice - as the original OWL file, serialized to
+Turtle with all its restrictions, equivalences and individuals (20,572 characters), and through the import - and
+the three sol ontologies alongside, all with the same five questions, 3 tests each, the current CQ test:
+
+| Question (CQ4OE id) | Gold, original OWL | Gold, imported | 7a / 7b / 7c-sol |
+|---|---|---|---|
+| Which wine characteristics should I consider when choosing a wine? (CQ1) | 3 of 3 | 3 of 3 | 3 / 3 / 3 |
+| Is Bordeaux a red or white wine? (CQ2) | 3 of 3 | 3 of 3 | 3 / 3 / 3 |
+| Does a bouquet or body of a specific wine change with vintage year? (CQ6) | 0 (partial 3x) | 0 (partial 3x) | 3 / 3 / 3 |
+| What were good vintages for Napa Zinfandel? (CQ7) | 0 (partial 3x) | 0 (partial 2x, not answerable 1x) | 3 / 3 / 0 (partial 3x) |
+| What grapes are used to make Bordeaux wine? (CQnew1) | 3 of 3 | 3 of 3 | 3 / 3 / 3 |
+| **In full per test** | **3, 3, 3 (3.0)** | **3, 3, 3 (3.0)** | **5, 5, 5 / 5, 5, 5 / 4, 4, 4 (4.7)** |
+
+The gaps sol states for the gold standard are about content, not about the import: "no bouquet property or relation
+identifying different vintage wines as vintages of the same specific wine" (CQ6), "no vintage quality assessment or
+rating" (CQ7). For CQ2 the gold standard's query uses its own modelling (`?wine a :Bordeaux ; :hasColor ?color`,
+rows `:Red`, `:White`; through the import `?wine a :Bordeaux, ?kind` with `:RedWine`, `:WhiteWine`) - both answers
+are "either". The sol ontologies rise from 4.2 to 4.7 on the same questions, mostly through CQ2 (now 3 of 3 for all
+three; 1 / 2 / 2 before) - the check of partial answers and test variation, not a change of the ontologies. 7c still
+has no notion of a good vintage (its stated gap: "no vintage-level goodness assessment"). Sample data: 2 triples
+dropped in one test of the original (`hasVintageYear` on wines not typed as `Vintage`, its domain); the query of that
+test types the wines as `Vintage` too and returns the years, so CQ6 and CQ7 are partial there for the stated gaps,
+as in the other tests.
+
+**Finding.** The asymmetry the review raised - generated ontologies tested natively, the gold standard only through
+an import that may lose semantics - does not change the result: with its full OWL semantics the gold standard scores
+the same 3.0 of 5, and the sol ontologies stay ahead (4.7). The two questions it misses ask for content the gold
+standard does not model (vintage assessment, change across vintages). The CQ test runs no OWL reasoning over
+restrictions, so the gold standard's defined classes (`RedBordeaux` as Bordeaux with `hasColor` value `Red`) count
+only where the sample data states the colour; sol did so in all tests.
+
 **One tester for all: three open-model ontologies tested by gpt-6-sol** (2026-11-04, 23:05-23:12 CET, code 4f40ff7;
 8 calls each, all three tests complete). One ontology per open model, chosen before the test: DeepSeek V4.1 b (the
 largest), gpt-oss a and Gemma a (the best self-tests).
@@ -330,7 +466,7 @@ Zinfandel (0 of 9), the vintage change (DeepSeek 2 of 3, gpt-oss 1, Gemma 0) - t
 answer with vintage assessments and pairing results. Gemma and gpt-oss tested themselves a little too generously,
 DeepSeek much too harshly (invalid Turtle and wrongly typed sample data in its own tests).
 
-**Reruns with DeepSeek V4.1 after DECISIONS 147** (2026-11-05, FhGenie, thinking off; each tested by itself).
+**Reruns with DeepSeek V4.1 after DECISIONS 147** (2026-11-05, internal gateway, thinking off; each tested by itself).
 `dsv41p` on 1356492 (plan-size call and unsatisfiable-class check), 11:01-11:12 CET; `dsv41r` on 409fa51 (also
 inconsistent ontologies traced to their unsatisfiable classes), 11:18-11:27 CET.
 
@@ -391,15 +527,15 @@ generations 8.9.
    DeepSeek V4.1 an invalid axiom and unsatisfiable classes (DECISIONS 146); Gemma `Meal` unsatisfiable in all three
    runs. Luna-2's `Vintage` (below Process and, by an axiom, InformationObject) led to DECISIONS 142.
 7. **Thinking models need the thinking switched off or limited** (DECISIONS 144): Qwen and DeepSeek fail at the plan
-   call otherwise; gpt-oss-120b thinks moderately (about 4,700 tokens) and answers. **FhGenie caches identical
+   call otherwise; gpt-oss-120b thinks moderately (about 4,700 tokens) and answers. **The internal gateway caches identical
    requests** (DECISIONS 145): without a new `user` per call the three generations and the three tests would have
    been copies.
 8. **Self-tests mix the tester's errors into the score**, in both directions: with gpt-6-sol as the tester DeepSeek
    V4.1 rose from 2.7 to 6.0 of 10, Gemma fell from 6.7 to 6.0 and gpt-oss from 6.0 to 5.0. A comparison of
-   generators needs one tester (gpt-6-sol), as planned for the paper (PAPER.md).
+   generators needs one tester (gpt-6-sol), as planned for the paper.
 9. **With one tester, the open models reach about two thirds of sol** (5.0-6.0 against 8.9 of 10). DeepSeek V4.1
    Flash comes closest on the benchmark (3.3 of 5, the gold standard 3.0), has the largest ontologies and as many
-   restrictions as sol, and runs on premise (FhGenie): chosen as the open model of the evaluation (PAPER.md).
+   restrictions as sol, and runs on premise (internal gateway): chosen as the open model of the evaluation.
 
 10. **The checks of DECISIONS 147 work, the plan size stays variable:** the plan-size call lifted a plan of 13
    classes to 74; the unsatisfiable-class check traced every case to one axiom and made all three `dsv41r` ontologies

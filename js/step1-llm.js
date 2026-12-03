@@ -93,7 +93,7 @@ function updateModelOptions() {
     document.getElementById('baseUrlCard').style.display = 'none';
     document.getElementById('apiKey').placeholder = 'Google AI API-Key (aus aistudio.google.com)';
   } else if (isRwth) {
-    // immer die Adresse von KI:connect: blieb die eines anderen Anbieters stehen (FhGenie), lehnte dieser den
+    // immer die Adresse von KI:connect: blieb die eines anderen Anbieters stehen (ein internes Gateway), lehnte dieser den
     // KI:connect-Schluessel ab (401). Ein gespeichertes Projekt setzt seine Adresse danach wieder (project.js)
     document.getElementById('baseUrl').value = 'https://chat.kiconnect.nrw/api/v1';
     // kein Schluessel im Code mehr (DECISIONS 139): hat der Server einen, darf das Feld leer bleiben
@@ -150,7 +150,11 @@ function serverKey(provider) { return !!(state.serverKeys || {})[provider]; }
 async function loadServerConfig() {
   try {
     const r = await fetch(`${API}/api/config`);
-    if (r.ok) state.serverKeys = (await r.json()).server_keys || {};
+    if (r.ok) {
+      const cfg = await r.json();
+      state.serverKeys = cfg.server_keys || {};
+      state.oopsServerOff = cfg.oops === 'off';   // OOPS! auf dem ganzen Server abgeschaltet (DECISIONS 173)
+    }
   } catch (e) { state.serverKeys = {}; }
 }
 

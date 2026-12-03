@@ -1405,6 +1405,11 @@
 
       </div>
 
+      <label style="display:flex; align-items:flex-start; gap:8px; margin:0 0 12px; font-weight:400;">
+        <input type="checkbox" id="oopsEnabled" style="width:auto; margin-top:3px;" checked onchange="saveOopsSetting()" />
+        <span>Check with OOPS! after generating and after each change.
+          <span class="field-hint" id="oopsSettingHint" style="display:block;"></span></span>
+      </label>
       <div id="generateBtnWrap">
         <button class="btn btn-primary" id="generateBtn" onclick="generateOntology()">Generate Ontology</button>
       </div>

@@ -32,6 +32,7 @@ async function init() {
   const data = await res.json();
   state.sessionId = data.session_id;
   rememberProject(state.sessionId);
+  renderOopsSetting(null);
   renderCQs();
   renderNotions();
   renderPatterns();
@@ -87,6 +88,7 @@ function restoreProject(p, turtle) {
     state.momo.keyNotions = momo.key_notions || [];
     state.momo.patterns = momo.patterns || [];
     renderCQs(); renderNotions(); renderPatterns();
+    renderOopsSetting(p.settings);
 
     // LLM-Auswahl (ohne Key). Ist ein Key vorbelegt (RWTHgpt), gilt die Konfiguration sofort.
     if (ui.llm && ui.llm.provider) {
@@ -131,8 +133,10 @@ function restoreProject(p, turtle) {
       state.currentOntology = p.ontology;
       state.currentTurtle = turtle || ui.currentTurtle || '';    // der Server kennt den letzten Stand
       state.iteration = p.iterations ?? ui.iteration ?? 1;
-      renderValidationBadge(ui.oopsReport && ui.oopsReport.validation);
-      renderOopsReport(ui.oopsReport);
+      // der Server haelt den letzten Bericht auch (DECISIONS 173) - etwa fuer Projekte aus Skripten
+      const oopsReport = ui.oopsReport || p.oops_report || null;
+      renderValidationBadge(oopsReport && oopsReport.validation);
+      renderOopsReport(oopsReport);
       renderOntology(p.ontology, state.currentTurtle, state.iteration);
       document.getElementById('generateBtnWrap').innerHTML =
         '<button class="btn btn-secondary" onclick="resetGenerate()">Generate again</button>';

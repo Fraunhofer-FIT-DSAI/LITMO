@@ -2317,8 +2317,8 @@ call limit (gpt-6-sol: 100 calls a day) and because an organisation may have to 
 model name (qwen*): the tool would have to know which models think and which servers support the switch; the team
 knows its endpoint.
 **Addition (2026-11-04).** Changing the provider in step 1 unticks the switch and, for KI:connect, always sets
-KI:connect's address. Before, a project generated on FhGenie and switched to KI:connect for a test with gpt-6-sol
-kept FhGenie's address in the base URL field (it was only filled when empty), so the KI:connect key went to FhGenie
+KI:connect's address. Before, a project generated on the internal gateway and switched to KI:connect for a test with gpt-6-sol
+kept the gateway's address in the base URL field (it was only filled when empty), so the KI:connect key went to the gateway
 and was refused (401) - and the switch, meant for DeepSeek, would have gone to gpt-6-sol. A saved project still
 restores its own address and setting. A "/no_think" in the prompts: a model-specific word in prompts that are meant to be
 domain- and model-independent.
@@ -2327,7 +2327,7 @@ domain- and model-independent.
 **Decision.** Every call to a custom OpenAI-compatible endpoint (provider "custom" in step 1) sends the standard
 `user` field with a new random value (`litmo-` and a UUID). Nothing about the person or the project is in it. The
 OpenAI API itself, KI:connect and Gemini get no such field.
-**Why.** Open-model trial, 2026-11-04: FhGenie (Fraunhofer's on-premise gateway) answers an identical request from a
+**Why.** Open-model trial, 2026-11-04: the institute-internal gateway for open models (OpenAI-compatible, on premise) answers an identical request from a
 cache - the same answer with the same id in 0 seconds. The three generations of one configuration and the three
 tests of Evaluate 3x send identical prompts, so they would have been copies and the spread always 0, without any
 sign of it in the tool. A different `user` value made a request new; an extra field of our own (`metadata`) did not,
@@ -2497,7 +2497,7 @@ rejects the field gets a clear error ("set Effort to Default").
 **Why.** Cost (2026-11-06): with Opus and Sonnet, output tokens are 75-80 % of a run's cost, and thinking is billed as
 output; Opus spent about half its paper-card output on thinking even at medium. A lower effort is the largest lever
 on cost. All providers that think have such a setting (OpenAI `reasoning_effort`, Gemini through its
-OpenAI-compatible endpoint, Anthropic `effort`); KI:connect (gpt-6-luna) and FhGenie (DeepSeek V4.1) accepted it in
+OpenAI-compatible endpoint, Anthropic `effort`); KI:connect (gpt-6-luna) and the internal gateway (DeepSeek V4.1) accepted it in
 a probe.
 **Alternatives.** Anthropic only: other providers have the same lever. A plain setting instead of a cap: "High"
 would raise the paper cards from medium. A default of medium: would change what earlier runs were measured with.
@@ -2516,7 +2516,7 @@ item for a large corpus (VA: 54 cards, an estimated $15-20 with Opus at full pri
 **Alternatives.** Batch mode for every step: the generation's steps build on each other, and each would wait up to 24
 hours. A background job on the server that polls by itself: it would need the API key on the server, which the tool
 never stores (DECISIONS 139). Discarding results on cancel: they are paid for. Other providers: OpenAI also has a
-batch API (with files), KI:connect and FhGenie do not - not built until needed.
+batch API (with files), KI:connect and the internal gateway do not - not built until needed.
 
 ### 156. The events rule prefers the core relations
 **Decision.** The module prompt's rule for events and changes (DECISIONS 141) no longer suggests "two relations to a
@@ -2735,7 +2735,7 @@ defect as far as this scenario goes.
 ### 168. Code review of the whole project (2026-11-11): what protects the measurements, fixed first
 A review of the whole code at 93d1cd8 (five reviewers, one area each; `drafts/review-2026-11-11.md`, not in git) reported 27 findings
 and about 35 smaller points. They were grouped by what matters now - the measurement runs before the evaluation
-freeze (PAPER.md) - not by the review's order. Group A is fixed here; B-D are planned or recorded below.
+freeze (paper plan) - not by the review's order. Group A is fixed here; B-D are planned or recorded below.
 **A. Fixed (protect paid runs and the measuring instrument).**
 - **The CQ test's schema guard covers ASK queries and computed values** (review 1). `ASK { ?c rdfs:subClassOf :Task }`,
   `SELECT (STR(?c) ...)` and `SELECT (COUNT(?c) ...)` passed on an ontology without sample data. A query that is
@@ -2812,6 +2812,164 @@ an explicit patent grant; chosen by the project owner.
 **Alternatives.** MIT (shorter, no patent grant). Keeping the personal repository (not tied to the institute). Moving
 the private repository with its history (contains revoked credentials, DECISIONS 139). Waiting for the code freeze
 (about 1 Dec) with v0.3 (the article needs the link now; later changes become 0.3.x).
+
+### 171. The remaining evaluation after an external review of the paper draft (2026-11-26)
+
+An external review (another model, on a draft of the paper) found the evaluation carrying more weight than its design supports
+and the resource's own features (provenance, modularity, preserved decisions, repair) with little direct evidence;
+its advice: clearer measurement claims and inspectable evidence rather than more benchmark numbers.
+
+**Decision.**
+- **Opus 5.5 generating VA through the API is on hold** (not cancelled): another generating model adds a benchmark
+  number, not evidence for what the CQ test measures; about $5-7 per run plus about 0.5M sol tokens for its test.
+- **From stored data, no model calls:** the spread split into generation and tester (`drafts/scripts/variance_split.py`
+  -> `drafts/analysis/variance-split.md`); consistency before and after the automatic clean-up
+  (`consistency_split.py` -> `consistency-split.md`); the CQ test's operational definition, verdict table, the
+  facts asked for (asserted triples plus a limited entailment, data dependence, how a wrong query is caught) and a
+  worked example (`drafts/analysis/cq-test-construct.md`).
+- **The gold standard re-tested with its full semantics** (`gold_retest.py`): the original `sub_wine.owl` as
+  Turtle to the tester, next to LITMO's import (which drops 6 hasValue restrictions, 8 enumerations, 1 union) and
+  7a-7c, the same five CQ4OE questions, 3x each, current check - so the comparison is symmetric and under one check.
+- **A small independent check prepared** (`build_independent_check.py` -> `drafts/exports/independent-check/`): 20
+  of the 60 blind items (stratified) and 30 class-definition-source links (VA 8a 20, wine 7b 10) for one rater
+  outside the development, about an hour. Whether it runs before ESWC is the user's call (the full human steps
+  stay after ESWC, 25 Nov).
+- **Corrections found on the way:** the "unsatisfiable classes removed" of the DeepSeek runs (9-33) are axioms
+  removed for unsatisfiable classes - class restrictions (in one run 13 of them left out untested at the search
+  limit of DECISIONS 161) and 2 disjointness axioms; LITMO removes no class. The outside hold-out mean without
+  literature is 3.7 (3.6 was a mean of rounded means).
+
+**Why.** The measurements that exist already answer most of the review's questions once they are split and
+described; the one comparison that was not symmetric (gold standard) is cheap to repeat; the only evidence that
+cannot come from the tool or a model is a person outside the development, so that check is prepared in its smallest
+useful form.
+
+**Alternatives.** Run the Opus API generation anyway (fills a matrix cell, no answer to the review). A literature-free
+run from start to finish (use case, questions and key notions also without papers): a separate experiment, after
+ESWC. Teach LITMO's import hasValue restrictions and enumerations (a tool change after the code freeze; testing the
+original file covers the comparison). Opus agents as the provenance auditor (a third model's view, not independent;
+kept as a fallback if no rater is found).
+
+### 172. Decisions the repair cycle did not keep: team deletions and declines in the model's own words (2026-11-27)
+
+**Found** in the repair cycle on VA 8a (examples/va/RUNS.md, 27 Nov): (1) a class removed through feedback left
+its inventory concept "missing" - the evaluation counted it against the central concepts and "Add concepts"
+would have proposed it again; only the feedback log in the edit prompt stood in the way. (2) "Build hierarchy"
+stored its 41 declines under the model's wording ("Taxonomy 'X' (Sacha et al., 2016: ...)", "X: Tree and Network as
+new DataType subclasses"); 4 matched the item they answered, so a second run would have proposed all 53 items again.
+Restrictions and alignment were not affected (the model repeats their short "A -> B" items exactly), but a decline
+in other words was dropped there.
+
+**Decision.**
+- *A team deletion is a decision.* When feedback (a `remove_class` operation) or the Turtle editor (a class no
+  longer in the file) takes out a class that represented an inventory concept, and nothing else represents the
+  concept, it is stored in `gap_decisions` with the reason "Removed by the team (class X): feedback "..."" or
+  "... deleted in the Turtle editor" (`record_removed_concepts`). The evaluation then lists it as decided, "Add
+  concepts" no longer proposes it, and "Reconsider" can withdraw it like any other decision. A renamed class keeps
+  its inventory link and is not affected; the responses report the concepts (`decided_concepts`).
+- *A decline is stored under the item it answers* (`match_batch_item`), for every action: the item itself; else an
+  item whose name the text contains (the one named at the start first, then the longest); else, for "A is a kind of
+  B", both class names; else most of the item's words (at least 60 %, stop words left out) - and none if two items
+  fit equally. Unmatched declines of "Build hierarchy" are kept under their own wording as before (they count for no
+  item); the model's wording is kept as `as_written`.
+
+**Check.** Replayed on the stored run: 33 of 41 hierarchy declines now find their item (by eye, none the wrong one;
+the 8 others are remarks on disjointness or on several taxonomies at once); a second run of "Build hierarchy" on the
+repaired 8a would get 22 items instead of 53 (3 relations of classes the run added, 19 taxonomies applied in part
+without a stated decline); the four removed uncertainty-quantification concepts are recorded and "Add concepts" has
+nothing left. Tests: a paraphrased relation and taxonomy decline, a tie, a deletion through feedback (with a rename
+that is not recorded) and through the Turtle editor.
+
+**Why.** "Preserved decisions" is one of the features the paper claims for the resource; a decision that the next
+run proposes again is not preserved. The fix stores what the team and the model already said, without a model call
+and without changing a prompt (so the evaluation's generations stay comparable).
+
+**Alternatives.** Ask the model to copy the item exactly (the prompt already asks for "the relation or taxonomy as
+given"; the run shows it is not enough). One model call to map declines to items (cost, and a second model judging
+the first). Recording every class the team removes, also without an inventory concept (nothing would read it: only
+inventory concepts are proposed again). Asking the team for a reason on each deletion (the feedback text is the
+reason; the Turtle editor has none to offer - "deleted in the Turtle editor" says where it happened).
+
+### 173. OOPS! can be switched off, per project and for the server, and its report stays in the project (2026-12-02)
+
+**Found** in the audit of the reported runs (examples/va/RUNS.md, "OOPS! in the reported runs (audit)"): (1) a user
+could not switch OOPS! off - generation and feedback always called it, Finish (gaps) whenever a model was set - so a
+group that wants to keep its ontology in-house had no way to, although OOPS! is the only step that sends the ontology
+to an external service; (2) the evaluation scripts meant to switch it off but patched a function generation never
+calls, so OOPS! ran in 16 of the 25 reported generations and not in the others (unreachable, or not recorded);
+(3) the OOPS! report, with what the automatic fix changed, went back in the response only - no project kept it unless
+the UI saved it, so whether a fix changed an ontology could not be told afterwards.
+
+**Decision.**
+- *Server switch:* the environment variable `LITMO_OOPS=off` (also `0`, `false`, `no`) switches OOPS! off for every
+  project on the server. It wins over the project setting. `/api/config` says `"oops": "on"|"off"`; the UI then shows
+  the project setting ticked off and disabled, with the reason.
+- *Project setting:* "Check with OOPS! after generating and after each change" in the Generate step, on by default,
+  saved in the project (`settings.oops`, `POST /api/session/{id}/settings`) and exported with it. Projects without the
+  setting keep OOPS! on, as before.
+- *When off,* `run_oops_and_fix` sends nothing and makes no model call; the report says `off: "server"|"project"` and
+  the UI shows "switched off ... not sent and not checked" - never "no pitfalls found".
+- *The report stays in the project* (`oops_report`: pitfalls, `fix_applied`, `fixed`, `fix_changes`, `fix_error`,
+  `checked_at`, or `off`), for every call, including scripted runs; the UI falls back to it when a project has no
+  saved UI state.
+
+**Check.** Tests: the report with `fix_changes` is in the session after a fix; with the project setting off nothing
+is sent and no model is called; the server switch wins over a project that has it on; `/api/feedback` returns the
+switched-off report. In the browser (separate test servers): the setting is saved and still unticked after a reload;
+with `LITMO_OOPS=off` the box is unticked and disabled with its reason; the switched-off banner.
+
+**Why.** The paper says that only OOPS! sends the ontology outside and that a group can keep everything in-house; with
+the switch both hold. Runs that are compared can keep the same setting, and the project records which setting was in
+effect and what the fix changed. Two levels because they answer different needs: an operator who must guarantee that
+nothing leaves the server (environment variable, not overridable from a browser or a shared project file), and a
+team that decides per project, for example to keep runs comparable.
+
+**Alternatives.** A flag in each request (scripts could set it, but a project would not record it, and a forgotten
+flag sends the ontology). Only the environment variable (a team could not decide per project without the operator).
+A field among the project conventions in step 4 (those shape the ontology; this is a quality check). Removing OOPS!
+(it finds real pitfalls, e.g. missing disjointness and domains, and the fix is cheap). Keeping it on and stating it in
+the paper (true, but no way to keep the ontology in-house).
+
+**Consequences.** Scripts that want OOPS! off set `settings.oops = False` in the project they import (or the server
+variable), not a patch; the old `E.check_oops` patch in drafts/scripts had no effect. Earlier projects have no
+`oops_report`; their OOPS! status is in the audit above.
+
+### 174. The CQ test binds ':' for an ontology that does not (2026-12-03)
+
+**Found** when the one-shot baseline was tested (examples/va/RUNS.md, "One-shot baseline with matched inputs, and its
+competency questions"): the test gives the tester's sample data and queries only the ontology's own prefixes, and the
+tester writes them with ':' at times, out of habit. An ontology that does not bind ':' then loses whole test runs -
+"Prefix ':' not bound", the sample data ignored - and scores 0 for reasons that have nothing to do with its content
+(VA one-shot, first round: 0, 0, 9 / 10, 0, 10 / 0, 0, 0 in full). LITMO's own ontologies always bind ':', so no
+reported LITMO figure is affected; external ontologies tested with LITMO (the gold standard, imported files) can be.
+
+**Decision.**
+- *Sample data:* if the ontology binds no ':', the test declares ':' in addition, for the namespace with the most
+  named classes (if there are none, of properties; built-in vocabularies do not count). The ontology's own prefixes
+  stay as they are. An ontology that binds ':' itself keeps its own.
+- *Queries:* rdflib keeps one prefix per namespace, in a query too, so the extra ':' would push out the ontology's
+  own prefix (`ex:` no longer parses). A query is therefore parsed with the ontology's own prefixes first, and only if
+  that fails with ':' in place of the own prefix of that namespace. If both fail, the first error is reported. A
+  query that mixes ':' and the own prefix of the same namespace does not parse.
+- The ontology itself is not changed, and neither is the prompt: the tester still sees the Turtle as written.
+
+**Check.** A test with an ontology that declares only `ex:`: sample data and a query with ':' pass, a query with
+`ex:` passes too; an ontology with its own ':' keeps it; an empty graph gets no ':'.
+
+**Why.** The test should measure whether an ontology can record and answer what a question asks, not whether the
+tester's habits match the file's prefixes. Testing ontologies LITMO did not make - a gold standard, a baseline, a
+user's own file - is part of what the tool offers; the one-shot test had to work around this by writing the graph
+again with ':' (drafts/scripts/oneshot_cq_test.py), which loses comments and formatting.
+
+**Alternatives.** Rewrite the ontology with ':' as the prefix of its main namespace before the test (what the one-shot
+script did: works, but the tester then sees a different file from the one the user gave, and the own prefix is
+gone). Tell the tester in the prompt to use only the declared prefixes (a prompt change for every test, its effect on
+LITMO's figures unknown, and it would still fail when ignored). An extra '@prefix :' line in the ontology (rdflib
+drops it, as the second one-shot round showed).
+
+**Consequences.** LITMO's own ontologies are tested exactly as before (they bind ':'). Results of external
+ontologies tested before this change may be too low where the tester used ':'; the gold standard binds ':', so its
+results stand.
 
 ## Open points (decided to do, not yet built, or deliberately postponed)
 

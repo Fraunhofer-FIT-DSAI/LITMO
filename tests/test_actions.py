@@ -76,6 +76,80 @@ def test_gap_run_hierarchy_batches_relations_and_taxonomies():
     assert IM.build_gap_batches(s, "hierarchy") == []
 
 
+def test_a_decline_in_the_models_own_words_is_stored_under_the_item_it_refers_to():
+    # DECISIONS 172: the repair cycle of 27 Nov stored 37 of 41 hierarchy declines under the model's wording,
+    # so the next run proposed the same items again
+    items = ["Taxonomy 'Tasks'", "LowLevelTask is a kind of Task", "Taxonomy 'Knowledge generation loops'"]
+    m = IM.match_batch_item
+    assert m("Taxonomy 'Knowledge generation loops' (Sacha et al., 2016: The Role of Uncertainty)", items) == items[2]
+    assert m("Tasks: goal as a new subclass of Task", items) == items[0]
+    assert m("LowLevelTask below Task", items) == items[1]                      # the relation by its two classes
+    assert m("generation loops of knowledge", items) == items[2]                # most words of the item
+    assert m("Disjointness of the uncertainty events", items) is None and m("", items) is None
+    assert m("LowLevelTask is a kind of Task", items) == items[1]
+    assert m("Task-by-data-type tasks: tree and network", ["Taxonomy 'Tasks'", "Taxonomy 'Task-by-data-type tasks'"])         == "Taxonomy 'Task-by-data-type tasks'"                                  # the one named first, not a shorter one inside
+    assert m("Task-by-data-type categories: Tree and Network",                  # two items fit equally: none
+             ["Taxonomy 'Task by data type taxonomy: tasks'", "Taxonomy 'Task by data type taxonomy: data types'"]) is None
+    client = TestClient(A.app)
+    sid = client.post("/api/session/create").json()["session_id"]
+    s = A.sessions[sid]
+    s["ontology"], s["iterations"] = base(), 1
+    s["ontology"]["classes"][1]["parent"] = None
+    s["corpus"] = {"docs": [{"id": "d1", "name": "a.pdf", "card": {"title": "T", "year": "2020"}}],
+                   "inventory": gap_inventory()}
+    E.check_oops = lambda turtle: []
+    client.post("/api/gaps/start", json={"session_id": sid, "kind": "hierarchy"})
+    assert [b["items"] for b in s["gap_run"]["batches"]] == [["LowLevelTask is a kind of Task"], ["Taxonomy 'Tasks'"]]
+    L.call_llm = FakeLLM({"summary": "nothing applied", "ops": [], "skipped": [
+                              {"item": "LowLevelTask under Task", "reason": "the source means part-of"}]},
+                         {"summary": "nothing applied", "ops": [], "skipped": [
+                              {"item": "Taxonomy 'Tasks' (Doe, 2020: T)", "reason": "mixes tasks and goals"},
+                              {"item": "Something the batch did not contain", "reason": "x"}]})
+    for i in (0, 1):
+        client.post("/api/gaps/step", json={"session_id": sid, "llm_config": CFG, "index": i})
+    client.post("/api/gaps/finish", json={"session_id": sid, "llm_config": CFG})
+    store = s["gap_hierarchy_decisions"]
+    assert store[P._norm("LowLevelTask is a kind of Task")]["as_written"] == "LowLevelTask under Task"
+    assert store[P._norm("Tasks")] == {"item": "Taxonomy 'Tasks'", "reason": "mixes tasks and goals",
+                                       "as_written": "Taxonomy 'Tasks' (Doe, 2020: T)"}
+    assert IM.build_gap_batches(s, "hierarchy") == []                           # nothing proposed again
+    assert P.declined_relations(s)("LowLevelTask", "Task")                       # counts as declined in the evaluation
+
+
+def test_a_class_the_team_removes_keeps_its_concept_from_being_proposed_again():
+    # DECISIONS 172: a deletion through feedback or the Turtle editor is a decision, like a declined concept
+    client = TestClient(A.app)
+    E.check_oops = lambda turtle: []
+    for how in ("feedback", "turtle"):
+        sid = client.post("/api/session/create").json()["session_id"]
+        s = A.sessions[sid]
+        s["ontology"], s["iterations"] = base(), 1
+        s["ontology"]["classes"].append({"name": "Glyph", "labels": {"en": "Glyph"}, "description": "A composite mark.",
+                                         "parent": "Dataset", "module": "Data", "inventory_concepts": ["Glyph"]})
+        s["corpus"] = {"docs": [{"id": "d1", "name": "a.pdf", "card": {"title": "Tasks", "year": "2020"}},
+                                {"id": "d2", "name": "b.pdf", "card": {"title": "Brush", "year": "2021"}}],
+                       "inventory": gap_inventory()}
+        if how == "feedback":
+            L.call_llm = FakeLLM({"summary": "removed Glyph, renamed the low-level task", "ops": [
+                {"op": "remove_class", "name": "Glyph"},
+                {"op": "rename_class", "name": "LowLevelTask", "new_name": "PrimitiveTask"}]})
+            d = client.post("/api/feedback", json={"session_id": sid, "llm_config": CFG,
+                                                   "feedback": "Glyphs are out of scope."}).json()
+            assert d["edit_report"]["decided_concepts"] == ["Glyph"]       # the renamed class still represents its concept
+            assert s["gap_decisions"][key("Glyph")].startswith('Removed by the team (class Glyph): feedback "Glyphs are')
+        else:
+            without = copy.deepcopy(s["ontology"])
+            without["classes"] = [c for c in without["classes"] if c["name"] != "Glyph"]
+            d = client.post("/api/update-turtle", json={"session_id": sid, "turtle": O.ontology_to_turtle(without)}).json()
+            assert d["decided_concepts"] == ["Glyph"]
+            assert "Turtle editor" in s["gap_decisions"][key("Glyph")]
+        preview = client.post("/api/gaps/start", json={"session_id": sid, "kind": "concepts", "dry_run": True}).json()
+        cov = concept_coverage(s["ontology"], s["corpus"]["inventory"], key, s.get("gap_decisions"))
+        proposed = [i for b in IM.build_gap_batches(s, "concepts") for i in b["items"]]
+        assert "Glyph" not in proposed and preview["items"] == len(proposed) == 2   # Brushing and Encode stay open
+        assert cov["central_decided"] == 1 and "Glyph" not in [x["label"] for x in cov["missing_central"]]
+
+
 def test_reasoner_guard_corrects_or_reverts_packages_that_make_classes_unsatisfiable():
     if not java_available():
         print("   (skipped: no Java)")

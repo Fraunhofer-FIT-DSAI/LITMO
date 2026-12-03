@@ -33,14 +33,15 @@ from momo_steps import (build_context_answer_prompt, build_context_draft_prompt,
 from vocabularies import (make_room_for_prefix, prefix_owner, RESERVED_PREFIXES, save_vocab_terms, vocab_terms, align_candidates, build_standards_prompt, check_external_refs, clean_standard,
                           fetch_vocabulary, known_prefixes, _parse_rdf, store_vocabulary, turtle_for_reasoning,
                           VOCAB_MAX_BYTES)
-from editing import edit_error, edit_ontology, run_oops_and_fix, validate_and_fix_turtle
+from editing import edit_error, edit_ontology, oops_server_off, run_oops_and_fix, validate_and_fix_turtle
 from testing import test_competency_questions
 from generation import generate_modular
 from documentation import build_documentation, to_html, to_markdown
 from improvements import (build_gap_batches, restriction_candidates, build_property_vocab_prompt, clean_property_vocab, clean_upper_layer,
                           core_relation_ops, DECISION_KEYS, decision_store, decisions_report, DEFAULT_UPPER_LAYER,
                           ensure_core_module, ensure_upper_layer, GAP_KINDS, link_new_classes, _property_regression,
-                          _reasoner_guard, remove_unused_upper, _unsatisfiable, upper_candidates, upper_layer_of)
+                          _item_core, match_batch_item, _reasoner_guard, record_removed_concepts, remove_unused_upper,
+                          _unsatisfiable, upper_candidates, upper_layer_of)
 from relations import approved_vocab, build_core_vocab_prompt, core_usage, relation_classes
 from notion_links import build_notion_links_prompt, clean_notion_links, notion_classes, notion_modules
 from definitions import (accept_recommendations, check_definitions, conflict_list, conflict_summary, definition_ops,
@@ -454,8 +455,21 @@ async def load_ontology(file: UploadFile = File(...), session_id: str = ""):
 
 @app.get("/api/config")
 def server_config():
-    """Was die Seite ueber den Server wissen muss: fuer welche Anbieter er einen Schluessel hat (nur ja/nein)."""
-    return {"server_keys": server_keys()}
+    """Was die Seite ueber den Server wissen muss: fuer welche Anbieter er einen Schluessel hat (nur ja/nein) und ob
+    OOPS! auf diesem Server abgeschaltet ist (DECISIONS 173)."""
+    return {"server_keys": server_keys(), "oops": "off" if oops_server_off() else "on"}
+
+class ProjectSettingsRequest(BaseModel):
+    oops: bool | None = None
+
+@app.post("/api/session/{session_id}/settings")
+def save_project_settings(session_id: str, req: ProjectSettingsRequest):
+    """Einstellungen des Projekts, die mit ihm exportiert werden: bisher nur, ob OOPS! pruefen darf (DECISIONS 173)."""
+    session = _session(session_id)
+    settings = session.setdefault("settings", {})
+    if req.oops is not None:
+        settings["oops"] = req.oops
+    return {"settings": settings, "oops_server": "off" if oops_server_off() else "on"}
 
 @app.post("/api/models")
 def list_models(cfg: LLMConfig):
@@ -1631,22 +1645,32 @@ def _gap_step(req: GapStepRequest):
         run.setdefault("merged", {}).update(edit.get("merged") or {})   # fuer die Uebersetzung der CQ-Tests am Ende
     session["ontology"] = onto
     # bewusste Nicht-Modellierungen merken, damit sie beim naechsten Durchlauf nicht wieder vorgelegt werden
+    # das Modell nennt einen Punkt oft in eigenen Worten: unter dem Punkt des Pakets speichern (DECISIONS 172)
     if run["kind"] == "concepts":
         decisions = session.setdefault("gap_decisions", {})
         for s in edit["skipped"]:
-            if concept_key(s["item"]):
-                decisions[concept_key(s["item"])] = s["reason"] or "not modeled"
+            item = match_batch_item(s["item"], batch["items"]) or s["item"]
+            if concept_key(item):
+                decisions[concept_key(item)] = s["reason"] or "not modeled"
     elif run["kind"] in ("upper", "properties", "align", "restrictions"):
         decided = decision_store(session, run["kind"])
         for x in edit["skipped"]:
-            if x["item"] in batch["items"]:
-                decided[x["item"]] = {"item": x["item"], "reason": x["reason"] or "not applied"}
+            item = match_batch_item(x["item"], batch["items"])
+            if item:
+                decided[item] = {"item": item, "reason": x["reason"] or "not applied",
+                                 **({"as_written": x["item"]} if item != x["item"] else {})}
     else:
         decided = decision_store(session, "hierarchy")
         for x in edit["skipped"]:
-            if x["item"]:
+            if not x["item"]:
+                continue
+            item = match_batch_item(x["item"], batch["items"])
+            if item:
+                key = _norm(_item_core(item))
+            else:            # keiner der Punkte: wie bisher unter dem eigenen Wortlaut (zaehlt fuer keinen Punkt)
                 key = _norm(x["item"].replace("Taxonomy ", "").strip("'")) if x["item"].startswith("Taxonomy")                     else _norm(x["item"])
-                decided[key] = {"item": x["item"], "reason": x["reason"] or "not applied"}
+            decided[key] = {"item": item or x["item"], "reason": x["reason"] or "not applied",
+                            **({"as_written": x["item"]} if item and item != x["item"] else {})}
     if edit["reasoner"].get("reverted"):
         run["reverted"].append({"package": req.index + 1, "unsatisfiable": edit["reasoner"]["new_unsatisfiable"]})
         edit["applied"] = []
@@ -1867,6 +1891,11 @@ def _feedback(req: FeedbackRequest):
     if edit["applied"]:     # nur echte Aenderungen sind "bereits umgesetzte Wuensche" fuer spaetere Runden
         session["feedback_log"] = ((session.get("feedback_log") or []) +
                                    [{"feedback": req.feedback.strip()[:600], "summary": edit["summary"]}])[-30:]
+    # vom Team entfernte Klassen: ihre Begriffe als entschieden merken, sonst schlaegt "Add concepts" sie wieder vor
+    removed = [a["summary"][len("removed class "):] for a in edit["applied"]
+               if a.get("op") == "remove_class" and str(a.get("summary", "")).startswith("removed class ")]
+    edit["decided_concepts"] = record_removed_concepts(session, old, onto, removed,
+                                                       "feedback \"" + req.feedback.strip()[:200] + "\"")
     session["iterations"] = session.get("iterations", 1) + 1
     return {"ontology": onto, "turtle": turtle, "iteration": session["iterations"], "oops_report": report,
             "edit_report": edit}
@@ -1951,10 +1980,13 @@ async def update_turtle(request: Request):
         raise HTTPException(status_code=400, detail="Parse error: " + str(ex))
     _adopt_prefixes(session, graph_prefixes_used(g, onto))
     session["ontology"] = onto
+    gone = ({c.get("name") for c in old_onto.get("classes") or [] if isinstance(c, dict)} -
+            {c.get("name") for c in onto.get("classes") or [] if isinstance(c, dict)})
+    decided = record_removed_concepts(session, old_onto, onto, gone, "deleted in the Turtle editor")
     session["iterations"] = session.get("iterations", 0) + 1
     # die eigene Ausgabe zurueck, nicht den Text des Editors: die Seite zeigt, was gespeichert ist
     turtle = ontology_to_turtle(onto, session.get("_standards", []), session_prefixes(session))
-    return {"ontology": onto, "turtle": turtle, "iteration": session["iterations"]}
+    return {"ontology": onto, "turtle": turtle, "iteration": session["iterations"], "decided_concepts": decided}
 
 def _adopt_prefixes(session, prefixes):
     """Prefixe einer geladenen oder bearbeiteten Datei, die das Projekt noch nicht kennt, als eigene Prefixe

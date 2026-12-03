@@ -271,7 +271,7 @@ def _call_llm(llm_config, messages, effort="high"):
         own_server = llm_config.provider == "rwthgpt" or (llm_config.provider == "openai" and kwargs.get("base_url"))
         if getattr(llm_config, "thinking", True) is False and own_server:
             extra = {"extra_body": {"chat_template_kwargs": {"enable_thinking": False}}}
-        # Gateways wie FhGenie beantworten eine gleiche Anfrage aus einem Cache: drei Generierungen und die drei Tests
+        # Manche Gateways (im Test ein institutsinternes) beantworten eine gleiche Anfrage aus einem Cache: drei Generierungen und die drei Tests
         # von "Evaluate 3x" waeren Kopien. Ein eigenes "user" je Aufruf macht jede Anfrage neu (DECISIONS 145)
         if llm_config.provider == "openai" and kwargs.get("base_url"):
             extra["user"] = "litmo-" + uuid.uuid4().hex

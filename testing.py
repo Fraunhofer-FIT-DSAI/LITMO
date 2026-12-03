@@ -168,9 +168,8 @@ def _query_terms(q_text, onto_g) -> list:
     """Die Ontologie-Terme einer Abfrage mit Art, Domain/Range bzw. Oberklassen - als Zeilen fuer die Korrektur."""
     from rdflib import URIRef
     from rdflib.namespace import RDF, RDFS
-    from rdflib.plugins.sparql import prepareQuery
     try:
-        q = prepareQuery(q_text, initNs=_test_namespaces(onto_g))
+        q = _prepare_query(q_text, onto_g)
     except Exception:
         return []
     used = set()
@@ -315,7 +314,51 @@ def _test_namespaces(onto_g) -> dict:
     ns = {pfx: uri for pfx, uri in KNOWN_PREFIXES.values()}
     ns["dct"] = "http://purl.org/dc/terms/"
     ns.update({str(pfx): str(uri) for pfx, uri in onto_g.namespaces()})
+    if "" not in ns:
+        # Eine Ontologie ohne ':' (eine externe, nicht LITMOs eigene): das Modell schreibt Beispieldaten und
+        # Abfragen trotzdem oft mit ':' - ungebunden waeren ganze Testlaeufe verloren (One-shot-Ontologien,
+        # 2. Dez.). ':' zusaetzlich auf den Namensraum der meisten Klassen; der eigene Prefix bleibt (DECISIONS 174)
+        main = _main_namespace(onto_g)
+        if main:
+            ns[""] = main
     return ns
+
+def _prepare_query(q_text, onto_g):
+    """Die Abfrage mit den Prefixen des Tests. rdflib bindet je Namensraum nur einen Prefix, auch in einer Abfrage:
+    das zusaetzliche ':' einer Ontologie ohne ':' (DECISIONS 174) wuerde deren eigenen Prefix verdraengen. Deshalb
+    erst mit den eigenen Prefixen, und nur wenn das scheitert, mit ':' an Stelle des eigenen Prefixes - eine Abfrage,
+    die beide mischt, parst nicht. Scheitert auch das, gilt der erste Fehler."""
+    from rdflib.plugins.sparql import prepareQuery
+    ns = _test_namespaces(onto_g)
+    if "" not in ns or any(str(p) == "" for p, _ in onto_g.namespaces()):
+        return prepareQuery(q_text, initNs=ns)
+    main = ns.pop("")
+    try:
+        return prepareQuery(q_text, initNs=ns)
+    except Exception as first:
+        alt = {p: u for p, u in ns.items() if u != main}
+        alt[""] = main
+        try:
+            return prepareQuery(q_text, initNs=alt)
+        except Exception:
+            raise first
+
+def _main_namespace(onto_g):
+    """Der Namensraum, in dem die meisten benannten Klassen (ersatzweise Properties) der Ontologie stehen; None,
+    wenn sie keine eigenen hat. Eingebaute Vokabulare (owl, rdfs, ...) zaehlen nicht."""
+    from collections import Counter
+    from rdflib import URIRef
+    from rdflib.namespace import OWL, RDF, RDFS
+    def count(types):
+        c = Counter()
+        for t in types:
+            for s in onto_g.subjects(RDF.type, t):
+                if isinstance(s, URIRef) and not _is_builtin(s):
+                    u = str(s)
+                    c[u.rsplit("#", 1)[0] + "#" if "#" in u else u.rsplit("/", 1)[0] + "/"] += 1
+        return c
+    c = count((OWL.Class, RDFS.Class)) or count((OWL.ObjectProperty, OWL.DatatypeProperty, RDF.Property))
+    return c.most_common(1)[0][0] if c else None
 
 def _data_individuals(sample) -> set:
     """Alle Individuen der Beispieldaten: was als Subjekt oder Objekt vorkommt, ausser als Klasse einer
@@ -357,11 +400,10 @@ def _run_cq_test(q_text, onto_g, data_g, onto_terms, schema_terms, sample_indivi
     """Fuehrt eine CQ-Abfrage aus. Abgedeckt nur, wenn sie parst, nur existierende Terme verwendet und auf
     den Beispieldaten ein Ergebnis liefert, das nicht bloss aus Schema-Termen besteht - es sei denn, dieses Ergebnis
     haengt von Daten ab (die Abfrage liefert es auf dem Schema allein nicht)."""
-    from rdflib.plugins.sparql import prepareQuery
     res = {"parses": False, "unknown_terms": [], "result_ok": False, "rows": [], "row_count": 0, "error": "",
            "terms": []}
     try:
-        q = prepareQuery(q_text, initNs=_test_namespaces(onto_g))
+        q = _prepare_query(q_text, onto_g)
     except Exception as ex:
         res["error"] = f"SPARQL does not parse: {ex}"
         return res

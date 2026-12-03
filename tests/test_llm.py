@@ -48,14 +48,16 @@ def test_the_server_key_is_used_only_when_the_request_has_none(monkeypatch):
     import app as A
     monkeypatch.delenv("LITMO_RWTHGPT_KEY", raising=False)
     monkeypatch.delenv("LITMO_ANTHROPIC_KEY", raising=False)
+    monkeypatch.delenv("LITMO_OOPS", raising=False)
     assert L.api_key_of(NS(provider="rwthgpt", api_key="")) == ""
-    assert TestClient(A.app).get("/api/config").json() == {"server_keys": {"rwthgpt": False, "anthropic": False}}
+    assert TestClient(A.app).get("/api/config").json() == {"server_keys": {"rwthgpt": False, "anthropic": False},
+                                                           "oops": "on"}
     monkeypatch.setenv("LITMO_RWTHGPT_KEY", "server-key")
     assert L.api_key_of(NS(provider="rwthgpt", api_key="")) == "server-key"
     assert L.api_key_of(NS(provider="rwthgpt", api_key="own-key")) == "own-key"
     assert L.api_key_of(NS(provider="anthropic", api_key="")) == ""          # only for the provider it is set for
     r = TestClient(A.app).get("/api/config").json()
-    assert r == {"server_keys": {"rwthgpt": True, "anthropic": False}} and "server-key" not in str(r)
+    assert r["server_keys"] == {"rwthgpt": True, "anthropic": False} and "server-key" not in str(r)
     monkeypatch.setenv("LITMO_ANTHROPIC_KEY", "anthropic-key")               # DECISIONS 152
     assert L.api_key_of(NS(provider="anthropic", api_key="")) == "anthropic-key"
     assert L.api_key_of(NS(provider="openai", api_key="")) == ""
@@ -83,7 +85,7 @@ def test_the_models_thinking_is_switched_off_only_on_request_and_only_on_an_own_
 
 
 def test_a_custom_endpoint_gets_a_new_user_id_per_call_so_a_cache_cannot_answer(monkeypatch):
-    # DECISIONS 145: FhGenie answered an identical request from its cache in 0 s; Evaluate 3x would test three copies
+    # DECISIONS 145: an internal gateway answered an identical request from its cache in 0 s; Evaluate 3x would test three copies
     from types import SimpleNamespace as NS
     import openai
     sent = []

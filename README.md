@@ -611,13 +611,13 @@ actions: **Evaluate**, **Evaluate 3×** and the report download. Below it, five 
 - **Questions, bugs, requests:** the issue tracker of the public repository,
   [github.com/Fraunhofer-FIT-DSAI/LITMO/issues](https://github.com/Fraunhofer-FIT-DSAI/LITMO/issues).
 - **Versions:** numbered (v0.1, v0.2, ...); from v0.3 on, each version becomes a tagged release of the public
-  repository, archived with a DOI, so the state behind a result stays reproducible. Every change of behaviour is written down in [`DECISIONS.md`](DECISIONS.md) with its reasoning and
+  repository, and from v0.3.1 on it is also archived on Zenodo with a DOI, so the state behind a result stays reproducible. Every change of behaviour is written down in [`DECISIONS.md`](DECISIONS.md) with its reasoning and
   the alternatives not chosen, and measured on the example projects ([`examples/`](examples/), `RUNS.md` per domain).
 - **Roadmap:** the open points at the end of [`DECISIONS.md`](DECISIONS.md) and in [`PLAN.md`](PLAN.md).
 - **Dependencies:** the tool talks to models only through the providers' APIs and to any OpenAI-compatible endpoint,
   so new models need no code change. The Python dependencies are listed in `requirements.txt`; the tests
   (`pytest`) run without a model.
-- **Citing:** [`CITATION.cff`](CITATION.cff). Every version is archived on Zenodo: version 0.3.1 has the DOI
+- **Citing:** [`CITATION.cff`](CITATION.cff). Versions from 0.3.1 on are archived on Zenodo: version 0.3.1 has the DOI
   [10.5281/zenodo.24778098](https://doi.org/10.5281/zenodo.24778098), all versions together [10.5281/zenodo.24778097](https://doi.org/10.5281/zenodo.24778097) (resolves to
   the latest). A machine-readable description of the software is in [`codemeta.json`](codemeta.json).
 

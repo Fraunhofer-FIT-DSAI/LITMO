@@ -2,6 +2,8 @@
 
 # LITMO – LITerature-driven Modular Ontologies
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24778097.svg)](https://doi.org/10.5281/zenodo.24778097)
+
 A web tool for building OWL ontologies with a large language model as a drafting partner. It follows the
 **MOMo** (Modular Ontology Modeling) methodology of Shimizu, Hammar & Hitzler, so the ontology is built
 conceptually first (use case, competency questions, key notions, design patterns) and the OWL file comes last.
@@ -615,8 +617,9 @@ actions: **Evaluate**, **Evaluate 3×** and the report download. Below it, five 
 - **Dependencies:** the tool talks to models only through the providers' APIs and to any OpenAI-compatible endpoint,
   so new models need no code change. The Python dependencies are listed in `requirements.txt`; the tests
   (`pytest`) run without a model.
-- **Citing:** [`CITATION.cff`](CITATION.cff); a machine-readable description of the software is in
-  [`codemeta.json`](codemeta.json).
+- **Citing:** [`CITATION.cff`](CITATION.cff). Every version is archived on Zenodo: version 0.3.1 has the DOI
+  [10.5281/zenodo.24778098](https://doi.org/10.5281/zenodo.24778098), all versions together [10.5281/zenodo.24778097](https://doi.org/10.5281/zenodo.24778097) (resolves to
+  the latest). A machine-readable description of the software is in [`codemeta.json`](codemeta.json).
 
 ## Reference
 

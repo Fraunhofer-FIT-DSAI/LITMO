@@ -1,6 +1,5 @@
 # How to cite LITMO. Machine-readable description of the software: codemeta.json.
-# Still to add: the Zenodo DOI (`doi:` and an `identifiers` entry) and, once accepted, the paper as
-# `preferred-citation`.
+# Still to add, once accepted: the paper as `preferred-citation`.
 cff-version: 1.2.0
 message: "If you use LITMO, please cite it as below."
 type: software
@@ -22,6 +21,14 @@ url: "https://github.com/Fraunhofer-FIT-DSAI/LITMO"
 license: Apache-2.0
 version: "0.3.1"
 date-released: "2026-12-03"
+doi: 10.5281/zenodo.24778098
+identifiers:
+  - type: doi
+    value: 10.5281/zenodo.24778098
+    description: "This version (0.3.1), archived on Zenodo"
+  - type: doi
+    value: 10.5281/zenodo.24778097
+    description: "All versions; resolves to the latest"
 keywords:
   - ontology engineering
   - large language models
